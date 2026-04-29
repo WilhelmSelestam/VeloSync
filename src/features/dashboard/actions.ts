@@ -4,6 +4,10 @@ import { z } from "zod"
 import {
   IntervalsActivity,
   IntervalsActivitySchema,
+  ActivityStreamsResponseSchema,
+  ActivityStreamsResponse,
+  ActivityStreamSchema,
+  ActivityStream,
 } from "@/src/features/types"
 
 const ATHLETE_ID = process.env.INTERVALS_ATHLETE_ID
@@ -15,7 +19,9 @@ const authHeader = `Basic ${Buffer.from(`API_KEY:${API_KEY}`).toString("base64")
 export async function getRecentActivities(): Promise<IntervalsActivity[]> {
   const today = new Date()
   const oldest = new Date(today)
-  oldest.setDate(today.getDate() - 3)
+  oldest.setDate(today.getDate() - 30)
+
+  // console.log(today, oldest)
 
   const formatDate = (d: Date) => d.toISOString().slice(0, 10)
 
@@ -42,13 +48,23 @@ export async function getRecentActivities(): Promise<IntervalsActivity[]> {
   const rawData = await res.json()
   const validatedData = z.array(IntervalsActivitySchema).parse(rawData)
 
+  // console.log("Fething recent activities")
+
   return validatedData
 }
 
-export async function getActivityStreams(activityId: string) {
+export async function getActivityStreams(
+  activityId: string,
+): Promise<ActivityStream[]> {
+  // console.log("Fething activities streams")
+
   const res = await fetch(`${BASE_URL}/activity/${activityId}/streams`, {
     headers: { Authorization: authHeader },
   })
   if (!res.ok) throw new Error("Failed to fetch streams")
-  return res.json()
+
+  const rawData = await res.json()
+  const validatedData = z.array(ActivityStreamSchema).parse(rawData)
+
+  return validatedData
 }

@@ -3,7 +3,7 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query"
-import { getRecentActivities } from "@/src/features/dashboard/api/getRecentActivities"
+import { getRecentActivities } from "@/src/features/dashboard/actions"
 import Dashboard from "@/src/features/dashboard/Dashboard"
 import { createClient } from "@/src/lib/supabase/server"
 import { SignOutButton } from "@/src/features/auth/components/signout-button"

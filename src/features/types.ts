@@ -1,5 +1,29 @@
 import { z } from "zod"
 
+const AnomalySchema = z.object({
+  start_index: z.number().int(),
+  end_index: z.number().int(),
+  value: z.number().int(),
+  valueEnd: z.number().int(),
+})
+
+export const ActivityStreamSchema = z.object({
+  type: z.string(),
+  name: z.string().nullish(),
+  data: z.array(z.number().nullable()),
+  data2: z.array(z.number().nullable()).nullish(),
+  valueTypeIsArray: z.boolean(),
+  anomalies: z.array(AnomalySchema).nullish(),
+  custom: z.boolean(),
+  allNull: z.boolean(),
+})
+
+export const ActivityStreamsResponseSchema = z.array(ActivityStreamSchema)
+export type ActivityStream = z.infer<typeof ActivityStreamSchema>
+export type ActivityStreamsResponse = z.infer<
+  typeof ActivityStreamsResponseSchema
+>
+
 export const IntervalsActivitySchema = z.object({
   id: z.string(),
   start_date_local: z.string(),
@@ -291,3 +315,16 @@ export const IntervalsActivitySchema = z.object({
 })
 
 export type IntervalsActivity = z.infer<typeof IntervalsActivitySchema>
+
+export type ActivityData = {
+  average_heartrate: number
+  average_power: number
+  normalized_power: number
+  average_speed: number
+  duration: number
+  distance: number
+  moving_time: number
+  name: string
+  id: string
+  description: string
+}
