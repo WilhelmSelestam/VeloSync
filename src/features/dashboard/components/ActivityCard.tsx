@@ -43,7 +43,7 @@ export function ActivityCard({ activityData }: ActivityCardProps) {
         <CardTitle className="text-lg line-clamp-1" title={activityData.name}>
           {activityData.name}
         </CardTitle>
-        <CardDescription className="line-clamp-2 min-h-[40px]">
+        <CardDescription className="line-clamp-2 min-h-10">
           {activityData.description || "No description provided."}
         </CardDescription>
       </CardHeader>
@@ -70,7 +70,7 @@ export function ActivityCard({ activityData }: ActivityCardProps) {
             <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
               Avg Power
             </span>
-            <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 text-orange-800 rounded-md w-fit">
+            <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 rounded-md w-fit">
               {Math.round(activityData.average_power)} W
             </span>
           </div>
@@ -79,7 +79,7 @@ export function ActivityCard({ activityData }: ActivityCardProps) {
             <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
               Normalized Power
             </span>
-            <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 text-orange-800 rounded-md w-fit">
+            <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 rounded-md w-fit">
               {Math.round(activityData.normalized_power)} W
             </span>
           </div>
@@ -88,7 +88,7 @@ export function ActivityCard({ activityData }: ActivityCardProps) {
             <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
               Avg HR
             </span>
-            <span className="font-medium text-slate-800 px-2 py-0.5 bg-red-100 text-red-800 rounded-md w-fit">
+            <span className="font-medium text-slate-800 px-2 py-0.5 bg-red-100 rounded-md w-fit">
               {Math.round(activityData.average_heartrate)} bpm
             </span>
           </div>

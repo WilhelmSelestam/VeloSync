@@ -1,0 +1,21 @@
+import { z } from "zod"
+import { IntervalsActivitySchema } from "./types"
+import { ActivityData } from "@/src/lib/db/schema/activities"
+
+export function mapToActivityData(
+  rawActivity: z.infer<typeof IntervalsActivitySchema>,
+): ActivityData {
+  return {
+    id: rawActivity.id,
+    name: rawActivity.name || "Untitled Activity",
+    start_date_local: rawActivity.start_date_local,
+    description: rawActivity.description || "",
+    average_heartrate: rawActivity.average_heartrate || 0,
+    average_power: rawActivity.icu_average_watts || 0,
+    normalized_power: rawActivity.icu_weighted_avg_watts || 0,
+    average_speed: rawActivity.average_speed || 0,
+    duration: rawActivity.elapsed_time || 0,
+    distance: rawActivity.distance || 0,
+    moving_time: rawActivity.moving_time || 0,
+  }
+}

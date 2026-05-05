@@ -1,10 +1,10 @@
-import { IntervalsActivity } from "../types"
+import { ActivityData } from "@/src/lib/db/schema/activities"
 
-export function groupActivitiesByWeek(activities: IntervalsActivity[]) {
-  const grouped: Record<string, IntervalsActivity[]> = {}
+export function groupActivitiesByWeek(activities: ActivityData[]) {
+  const grouped: Record<string, ActivityData[]> = {}
 
   activities.forEach((activity) => {
-    const date = new Date(activity.start_date_local!)
+    const date = new Date(activity.start_date_local || new Date())
 
     const day = date.getDay()
     const diff = date.getDate() - day + (day === 0 ? -6 : 1)

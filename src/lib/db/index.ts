@@ -1,6 +1,9 @@
 import { drizzle } from "drizzle-orm/postgres-js"
 import postgres from "postgres"
-import * as schema from "./schema/users"
+import * as usersSchema from "./schema/users"
+import * as activitiesSchema from "./schema/activities"
+
+const schema = { ...usersSchema, ...activitiesSchema }
 
 const connectionString = process.env.DATABASE_URL!
 
@@ -15,4 +18,4 @@ if (process.env.NODE_ENV !== "production") {
   globalForDb.postgresClient = client
 }
 
-export const db = drizzle(client, { schema })
+export const db = drizzle({ client, schema })

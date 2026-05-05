@@ -136,10 +136,7 @@ export const IntervalsActivitySchema = z.object({
     .nullish(),
   icu_training_load_data: z.number().nullish(),
   interval_summary: z.array(z.string()).nullish(),
-
-  // FIXED: The error said this was returning a string, not an array
   skyline_chart_bytes: z.string().nullish(),
-
   stream_types: z.array(z.string()).nullish(),
   has_weather: z.boolean().nullish(),
   has_segments: z.boolean().nullish(),
@@ -316,15 +313,16 @@ export const IntervalsActivitySchema = z.object({
 
 export type IntervalsActivity = z.infer<typeof IntervalsActivitySchema>
 
-export type ActivityData = {
-  average_heartrate: number
-  average_power: number
-  normalized_power: number
-  average_speed: number
-  duration: number
-  distance: number
-  moving_time: number
-  name: string
-  id: string
-  description: string
-}
+// export type ActivityData = {
+//   average_heartrate: number
+//   average_power: number
+//   start_date_local: string
+//   normalized_power: number
+//   average_speed: number
+//   duration: number
+//   distance: number
+//   moving_time: number
+//   name: string
+//   id: string
+//   description: string
+// }

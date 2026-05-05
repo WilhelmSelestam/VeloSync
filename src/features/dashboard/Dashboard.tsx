@@ -25,8 +25,8 @@ export default function Dashboard() {
     ? groupActivitiesByWeek(activities)
     : { grouped: {}, sortedWeeks: [] }
 
-  // console.log(grouped)
-  // console.log(sortedWeeks)
+  console.log(grouped)
+  console.log(sortedWeeks)
 
   return (
     <main className="min-h-screen p-8 bg-slate-50 text-slate-900 font-sans">
@@ -66,9 +66,10 @@ export default function Dashboard() {
                       name: activity.name || "Unnamed Activity",
                       id: activity.id,
                       duration: activity.moving_time || 0,
+                      start_date_local: activity.start_date_local || "",
                       average_heartrate: activity.average_heartrate || 0,
-                      average_power: activity.icu_average_watts || 0,
-                      normalized_power: activity.icu_weighted_avg_watts || 0,
+                      average_power: activity.average_power || 0,
+                      normalized_power: activity.normalized_power || 0,
                       average_speed: activity.average_speed || 0,
                       distance: activity.distance || 0,
                       moving_time: activity.moving_time || 0,

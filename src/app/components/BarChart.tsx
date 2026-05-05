@@ -21,7 +21,6 @@ const data: LetterFrequency[] = [
 const getLetter = (d: LetterFrequency) => d.letter
 const getLetterFrequency = (d: LetterFrequency) => d.frequency * 100
 
-// 3. Component Props
 export type BarChartProps = {
   width: number
   height: number

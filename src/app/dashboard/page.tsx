@@ -8,6 +8,7 @@ import Dashboard from "@/src/features/dashboard/Dashboard"
 import { createClient } from "@/src/lib/supabase/server"
 import { SignOutButton } from "@/src/features/auth/components/signout-button"
 import { redirect } from "next/navigation"
+import { createNote, getUserNotes } from "@/src/features/users/getUserNotes"
 
 export default async function DashboardPage() {
   const supabase = await createClient()

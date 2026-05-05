@@ -1,5 +1,6 @@
 import { pgTable, uuid, text, timestamp } from "drizzle-orm/pg-core"
-import { createInsertSchema, createSelectSchema } from "drizzle-zod"
+import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod"
+
 import { z } from "zod"
 
 export const usersTable = pgTable("users", {
@@ -18,3 +19,13 @@ export const selectUserSchema = createSelectSchema(usersTable)
 
 export type InsertUser = z.infer<typeof insertUserSchema>
 export type User = z.infer<typeof selectUserSchema>
+
+export const notesTable = pgTable("notes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  content: text("content"),
+  userId: uuid("user_id")
+    .references(() => usersTable.id, { onDelete: "cascade" })
+    .notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+})

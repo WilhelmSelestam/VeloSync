@@ -1,28 +1,46 @@
 "use client"
 
+import { useState, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { getActivityStreams } from "@/src/features/dashboard/actions"
 import { ParentSize } from "@visx/responsive"
-import BarChart from "@/src/app/components/BarChart"
-import TimeSeriesChart from "./components/TimeSeriesChart"
+import { EventEmitterProvider } from "@visx/xychart"
 import { useSearchParams } from "next/navigation"
-import { ActivityStream } from "../types"
+import DataStreamChart, { DataPoint } from "./components/DataStreamChart"
+import { downsampleStreams } from "./functions"
 
-type ActivityProps = {}
-
-export default function Activity({}: ActivityProps) {
+export default function Activity() {
   const searchParams = useSearchParams()
   const activityId = searchParams.get("activityId") || null
 
+  const [zoomDomain, setZoomDomain] = useState<[number, number] | undefined>(
+    undefined,
+  )
+
+  const [smoothingSeconds, setSmoothingSeconds] = useState<number>(5)
+
   const {
     data: streams,
-    isLoading: isLoadingStreams,
-    isError: isError,
+    isLoading,
+    isError,
   } = useQuery({
     queryKey: ["streams", activityId],
     queryFn: () => getActivityStreams(activityId!),
     enabled: !!activityId,
   })
+
+  const chartData = useMemo(() => {
+    if (!streams) return { hrData: undefined, powerData: undefined }
+
+    const rawTime = streams.find((s) => s.type === "time")?.data || []
+    const rawHR = streams.find((s) => s.type === "heartrate")?.data || []
+    const rawPower = streams.find((s) => s.type === "watts")?.data || []
+
+    const hrData = downsampleStreams(rawTime, rawHR, smoothingSeconds)
+    const powerData = downsampleStreams(rawTime, rawPower, smoothingSeconds)
+
+    return { hrData, powerData }
+  }, [streams, smoothingSeconds])
 
   if (isError) {
     return (
@@ -32,65 +50,73 @@ export default function Activity({}: ActivityProps) {
     )
   }
 
-  if (isLoadingStreams) return <div className="p-8">Loading streams...</div>
-
-  if (!streams || streams.length === 0) {
-    return <div className="p-8">No streams data available</div>
-  }
-
-  const rawTimeStream = streams.find((s) => s.type === "time")
-  const rawPowerStream = streams.find((s) => s.type === "watts")
-  const rawHeartRateStream = streams.find((s) => s.type === "heartrate")
-
-  if (!rawTimeStream || !rawHeartRateStream) {
-    return (
-      <div className="p-8">
-        Missing required stream data (time or heart rate)
-      </div>
-    )
-  }
-
-  const sanitizeData = (data: (number | null)[]) =>
-    data.map((value) => (value === null ? 0 : value))
-
-  const timeStream = {
-    name: rawTimeStream.name ?? "Time",
-    data: sanitizeData(rawTimeStream.data),
-  }
-
-  const heartRateStream = {
-    name: rawHeartRateStream.name ?? "Heart Rate",
-    data: sanitizeData(rawHeartRateStream.data),
-  }
-
-  const powerStream = rawPowerStream
-    ? {
-        ...rawPowerStream,
-        name: rawPowerStream.name ?? "Watts",
-        data: sanitizeData(rawPowerStream.data),
-      }
-    : undefined
-
   return (
     <main className="min-h-screen p-8 bg-slate-50 text-slate-900 font-sans">
       <div className="max-w-5xl mx-auto space-y-6">
-        <header className="mb-8 border-b pb-4">
+        <header className="mb-8 border-b pb-4 flex justify-between items-end">
           <h1 className="text-3xl font-extrabold text-slate-800">
             Activity Dashboard
           </h1>
+
+          <div className="flex gap-4 items-center">
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-semibold text-slate-600">
+                Smoothing:
+              </label>
+              <select
+                value={smoothingSeconds}
+                onChange={(e) => setSmoothingSeconds(Number(e.target.value))}
+                className="text-sm px-2 py-1 border rounded bg-white"
+              >
+                <option value={1}>Raw Data (1s)</option>
+                <option value={5}>5s Average</option>
+                <option value={10}>10s Average</option>
+                <option value={30}>30s Average</option>
+                <option value={60}>1m Average</option>
+              </select>
+            </div>
+
+            {/* <div className="space-x-2 border-l pl-4">
+              <button onClick={() => setZoomDomain(undefined)} className="...">
+                Reset Zoom
+              </button>
+            </div> */}
+          </div>
         </header>
-        <div className="w-full h-[300px] bg-slate-900 rounded-xl overflow-hidden">
-          <ParentSize>
-            {({ width, height }) => (
-              <TimeSeriesChart
-                width={width}
-                height={height}
-                timeStream={timeStream}
-                valueStream={heartRateStream}
-              />
-            )}
-          </ParentSize>
-        </div>
+
+        <EventEmitterProvider>
+          <div className="flex flex-col gap-6">
+            <div className="w-full h-72 bg-[#204051] rounded-xl overflow-hidden shadow-lg p-2">
+              <ParentSize>
+                {({ width, height }) => (
+                  <DataStreamChart
+                    title="Heart Rate"
+                    width={width}
+                    height={height}
+                    data={chartData.hrData}
+                    isLoading={isLoading}
+                    xDomain={zoomDomain}
+                  />
+                )}
+              </ParentSize>
+            </div>
+
+            <div className="w-full h-72 bg-[#204051] rounded-xl overflow-hidden shadow-lg p-2">
+              <ParentSize>
+                {({ width, height }) => (
+                  <DataStreamChart
+                    title="Power (Watts)"
+                    width={width}
+                    height={height}
+                    data={chartData.powerData}
+                    isLoading={isLoading}
+                    xDomain={zoomDomain}
+                  />
+                )}
+              </ParentSize>
+            </div>
+          </div>
+        </EventEmitterProvider>
       </div>
     </main>
   )

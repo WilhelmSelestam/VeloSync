@@ -1,0 +1,2 @@
+ALTER TABLE "activities" ALTER COLUMN "average_speed" SET DATA TYPE real USING "average_speed"::real;--> statement-breakpoint
+ALTER TABLE "activities" ALTER COLUMN "distance" SET DATA TYPE real USING "distance"::real;
