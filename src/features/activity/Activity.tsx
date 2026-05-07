@@ -39,6 +39,8 @@ export default function Activity() {
     const hrData = downsampleStreams(rawTime, rawHR, smoothingSeconds)
     const powerData = downsampleStreams(rawTime, rawPower, smoothingSeconds)
 
+    console.log(streams)
+
     return { hrData, powerData }
   }, [streams, smoothingSeconds])
 

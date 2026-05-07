@@ -1,7 +1,7 @@
-import { ActivityData } from "@/src/lib/db/schema/activities"
+import { Activity } from "@/src/lib/db/schema/activities"
 
-export function groupActivitiesByWeek(activities: ActivityData[]) {
-  const grouped: Record<string, ActivityData[]> = {}
+export function groupActivitiesByWeek(activities: Activity[]) {
+  const grouped: Record<string, Activity[]> = {}
 
   activities.forEach((activity) => {
     const date = new Date(activity.start_date_local || new Date())

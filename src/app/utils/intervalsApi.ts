@@ -45,7 +45,7 @@
 import { z } from "zod"
 import {
   IntervalsActivity,
-  IntervalsActivitySchema,
+  IntervalsActivityResponseSchema,
 } from "@/src/features/types"
 
 const ATHLETE_ID = process.env.INTERVALS_ATHLETE_ID
@@ -82,7 +82,7 @@ export async function getRecentActivities(): Promise<IntervalsActivity[]> {
   }
 
   const rawData = await res.json()
-  const validatedData = z.array(IntervalsActivitySchema).parse(rawData)
+  const validatedData = z.array(IntervalsActivityResponseSchema).parse(rawData)
 
   return validatedData
 }

@@ -7,11 +7,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { ActivityData } from "../../types"
+import { Activity } from "@/src/lib/db/schema/activities"
 import { useRouter, useSearchParams } from "next/navigation"
 
 type ActivityCardProps = {
-  activityData: ActivityData
+  activityData: Activity
 }
 
 const formatDuration = (totalSeconds: number) => {

@@ -16,7 +16,7 @@ import {
 } from "@visx/tooltip"
 import { WithTooltipProvidedProps } from "@visx/tooltip/lib/enhancers/withTooltip"
 
-export type ActivityStream = {
+export type ChartActivityStream = {
   name: string
   data: number[]
 }
@@ -24,8 +24,8 @@ export type ActivityStream = {
 type TimeSeriesChartProps = {
   width: number
   height: number
-  timeStream: ActivityStream
-  valueStream: ActivityStream
+  timeStream: ChartActivityStream
+  valueStream: ChartActivityStream
   margin?: { top: number; right: number; bottom: number; left: number }
 }
 

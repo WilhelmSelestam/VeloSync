@@ -1,12 +1,10 @@
 import { z } from "zod"
-import { IntervalsActivitySchema } from "./types"
-import { ActivityData } from "@/src/lib/db/schema/activities"
+import { IntervalsActivity } from "./types"
+import { NewActivity } from "@/src/lib/db/schema/activities"
 
-export function mapToActivityData(
-  rawActivity: z.infer<typeof IntervalsActivitySchema>,
-): ActivityData {
+export function mapToActivityData(rawActivity: IntervalsActivity): NewActivity {
   return {
-    id: rawActivity.id,
+    provider_activity_id: rawActivity.id,
     name: rawActivity.name || "Untitled Activity",
     start_date_local: rawActivity.start_date_local,
     description: rawActivity.description || "",

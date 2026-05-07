@@ -7,7 +7,7 @@ const AnomalySchema = z.object({
   valueEnd: z.number().int(),
 })
 
-export const ActivityStreamSchema = z.object({
+export const IntervalsActivityStreamSchema = z.object({
   type: z.string(),
   name: z.string().nullish(),
   data: z.array(z.number().nullable()),
@@ -18,10 +18,14 @@ export const ActivityStreamSchema = z.object({
   allNull: z.boolean(),
 })
 
-export const ActivityStreamsResponseSchema = z.array(ActivityStreamSchema)
-export type ActivityStream = z.infer<typeof ActivityStreamSchema>
-export type ActivityStreamsResponse = z.infer<
-  typeof ActivityStreamsResponseSchema
+export const IntervalsActivityStreamResponseSchema = z.array(
+  IntervalsActivityStreamSchema,
+)
+export type IntervalsActivityStream = z.infer<
+  typeof IntervalsActivityStreamSchema
+>
+export type IntervalsActivityStreamResponse = z.infer<
+  typeof IntervalsActivityStreamResponseSchema
 >
 
 export const IntervalsActivitySchema = z.object({
@@ -311,18 +315,10 @@ export const IntervalsActivitySchema = z.object({
   strain_score: z.number().nullish(),
 })
 
-export type IntervalsActivity = z.infer<typeof IntervalsActivitySchema>
+export const IntervalsActivityResponseSchema = z.array(IntervalsActivitySchema)
 
-// export type ActivityData = {
-//   average_heartrate: number
-//   average_power: number
-//   start_date_local: string
-//   normalized_power: number
-//   average_speed: number
-//   duration: number
-//   distance: number
-//   moving_time: number
-//   name: string
-//   id: string
-//   description: string
-// }
+export type IntervalsActivityResponse = z.infer<
+  typeof IntervalsActivityResponseSchema
+>
+
+export type IntervalsActivity = z.infer<typeof IntervalsActivitySchema>
