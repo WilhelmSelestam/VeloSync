@@ -1,8 +1,10 @@
 import { z } from "zod"
 import { IntervalsActivity } from "./types"
-import { NewActivity } from "@/src/lib/db/schema/activities"
+import { InsertActivity } from "@/src/lib/db/schema/activities"
 
-export function mapToActivityData(rawActivity: IntervalsActivity): NewActivity {
+export function mapToActivityData(
+  rawActivity: IntervalsActivity,
+): InsertActivity {
   return {
     provider_activity_id: rawActivity.id,
     name: rawActivity.name || "Untitled Activity",
@@ -15,5 +17,6 @@ export function mapToActivityData(rawActivity: IntervalsActivity): NewActivity {
     duration: rawActivity.elapsed_time || 0,
     distance: rawActivity.distance || 0,
     moving_time: rawActivity.moving_time || 0,
+    type: rawActivity.type || "Unknown activitytype",
   }
 }

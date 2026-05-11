@@ -8,7 +8,7 @@ import { mapToActivityData } from "@/src/features/mappers"
 import { IntervalsActivityResponseSchema } from "@/src/features/types"
 import {
   ActivityStream,
-  NewActivityStream,
+  InsertActivityStream,
 } from "@/src/lib/db/schema/activityStreams"
 import { activityStreams } from "@/src/lib/db/schema/activityStreams"
 
@@ -18,6 +18,7 @@ const BASE_URL = "https://intervals.icu/api/v1"
 const authHeader = `Basic ${Buffer.from(`API_KEY:${API_KEY}`).toString("base64")}`
 
 const CACHE_TTL_MS = 60 * 60 * 1000 // 1 Hour
+// const CACHE_TTL_MS = 60
 
 export async function getRecentActivities(): Promise<Activity[]> {
   const [state] = await db
@@ -55,6 +56,8 @@ export async function getRecentActivities(): Promise<Activity[]> {
     if (!res.ok) throw new Error(`External API failed: ${res.statusText}`)
 
     const rawData = await res.json()
+
+    // console.log(rawData)
 
     const validatedRawData = IntervalsActivityResponseSchema.parse(rawData)
 
@@ -126,7 +129,53 @@ export async function getActivityStreams(
 
   const rawStreams: any[] = await res.json()
 
-  const streamsToInsert: NewActivityStream[] = rawStreams.map((stream) => ({
+  const streamsToInsert: InsertActivityStream[] = rawStreams.map((stream) => ({
+    activity_id: internalActivityId,
+    type: stream.type,
+    data: stream.data,
+  }))
+
+  const savedStreams = await db
+    .insert(activityStreams)
+    .values(streamsToInsert)
+    .returning()
+
+  return savedStreams
+}
+
+export async function getPowerSteamForActivity(internalActivityId: string) {
+  const existingStreams = await db
+    .select()
+    .from(activityStreams)
+    .where(eq(activityStreams.type, "watts"))
+    .$dynamic()
+    .where(eq(activityStreams.activity_id, internalActivityId))
+
+  if (existingStreams.length > 0) {
+    return existingStreams
+  }
+
+  const [activity] = await db
+    .select({ externalId: activities.provider_activity_id })
+    .from(activities)
+    .where(eq(activities.id, internalActivityId))
+
+  if (!activity) {
+    throw new Error("Activity not found in database. Cannot fetch streams.")
+  }
+
+  const res = await fetch(
+    `${BASE_URL}/activity/${activity.externalId}/streams`,
+    {
+      headers: { Authorization: authHeader },
+    },
+  )
+
+  if (!res.ok) throw new Error("Failed to fetch streams from Intervals.icu")
+
+  const rawStreams: any[] = await res.json()
+
+  const streamsToInsert: InsertActivityStream[] = rawStreams.map((stream) => ({
     activity_id: internalActivityId,
     type: stream.type,
     data: stream.data,

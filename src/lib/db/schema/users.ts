@@ -1,24 +1,22 @@
-import { pgTable, uuid, text, timestamp } from "drizzle-orm/pg-core"
+import { pgTable, uuid, text, timestamp, integer } from "drizzle-orm/pg-core"
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod"
 
-import { z } from "zod"
-
 export const usersTable = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull().unique(),
-  fullName: text("full_name").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  id: uuid().primaryKey().defaultRandom(),
+  email: text().notNull().unique(),
+  full_name: text().notNull(),
+  created_at: timestamp().defaultNow().notNull(),
+  cycling_ftp: integer(),
+  power_zones: integer().array(),
+  threashold_heartrate: integer(),
+  hearrate_zones: integer().array(),
 })
 
-export const insertUserSchema = createInsertSchema(usersTable, {
-  email: (schema) => schema.email("Invalid email address"),
-  fullName: (schema) => schema.min(2, "Name is too short"),
-})
-
+export const insertUserSchema = createInsertSchema(usersTable)
 export const selectUserSchema = createSelectSchema(usersTable)
 
-export type InsertUser = z.infer<typeof insertUserSchema>
-export type User = z.infer<typeof selectUserSchema>
+export type User = typeof usersTable.$inferSelect
+export type InsertUser = typeof usersTable.$inferInsert
 
 export const notesTable = pgTable("notes", {
   id: uuid("id").defaultRandom().primaryKey(),

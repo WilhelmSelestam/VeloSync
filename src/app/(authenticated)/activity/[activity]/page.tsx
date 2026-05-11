@@ -1,3 +1,5 @@
+"use server"
+
 import Activity from "@/src/features/activity/Activity"
 
 export default async function ActivityPage({

@@ -15,4 +15,4 @@ export const insertActivitySchema = createInsertSchema(activityStreams)
 export const selectActivitySchema = createSelectSchema(activityStreams)
 
 export type ActivityStream = typeof activityStreams.$inferSelect
-export type NewActivityStream = typeof activityStreams.$inferInsert
+export type InsertActivityStream = typeof activityStreams.$inferInsert

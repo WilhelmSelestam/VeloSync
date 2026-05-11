@@ -53,7 +53,7 @@ export default function Activity() {
   }
 
   return (
-    <main className="min-h-screen p-8 bg-slate-50 text-slate-900 font-sans">
+    <main className="min-h-screen p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         <header className="mb-8 border-b pb-4 flex justify-between items-end">
           <h1 className="text-3xl font-extrabold text-slate-800">

@@ -48,6 +48,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -81,6 +84,12 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  --hr_zone_1: #61cdff;
+  --hr_zone_2: #80ff46;
+  --hr_zone_3: #fffc4a;
+  --hr_zone_4: #ffb937;
+  --hr_zone_5: #ff2d2d;
 }
 
 .dark {

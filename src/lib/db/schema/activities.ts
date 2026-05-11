@@ -20,6 +20,7 @@ export const activities = pgTable("activities", {
   duration: integer().notNull(),
   distance: real().notNull(),
   moving_time: integer().notNull(),
+  type: text().notNull(),
   provider: text(),
   description: text(),
 })
@@ -33,4 +34,4 @@ export const insertActivitySchema = createInsertSchema(activities)
 export const selectActivitySchema = createSelectSchema(activities)
 
 export type Activity = typeof activities.$inferSelect
-export type NewActivity = typeof activities.$inferInsert
+export type InsertActivity = typeof activities.$inferInsert

@@ -60,10 +60,8 @@ export default function BarChart({
     [yMax],
   )
 
-  // 6. Render the SVG
   return (
     <svg width={width} height={height}>
-      {/* Group allows us to apply the margins */}
       <Group left={margin.left} top={margin.top}>
         {data.map((d) => {
           const letter = getLetter(d)
