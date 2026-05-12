@@ -1,6 +1,5 @@
 "use server"
 
-import { z } from "zod"
 import { db } from "@/src/lib/db"
 import { activities, syncState, Activity } from "@/src/lib/db/schema/activities"
 import { eq, sql } from "drizzle-orm"
