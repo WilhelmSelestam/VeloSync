@@ -1,8 +1,10 @@
 "use client"
 
+import { LayoutOptions } from "../Dashboard"
+
 interface DashboardHeaderProps {
-  layout: "grid" | "calendar"
-  setLayout: (layout: "grid" | "calendar") => void
+  layout: LayoutOptions
+  setLayout: (layout: LayoutOptions) => void
 }
 
 export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
@@ -13,7 +15,7 @@ export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
       </h1>
       <div className="flex bg-slate-200 p-1 rounded-md">
         <button
-          onClick={() => setLayout("grid")}
+          onClick={() => setLayout(LayoutOptions.Grid)}
           className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
             layout === "grid"
               ? "bg-white text-slate-900 shadow-sm"
@@ -23,7 +25,7 @@ export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
           Grid
         </button>
         <button
-          onClick={() => setLayout("calendar")}
+          onClick={() => setLayout(LayoutOptions.Calender)}
           className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
             layout === "calendar"
               ? "bg-white text-slate-900 shadow-sm"

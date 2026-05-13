@@ -8,7 +8,12 @@ import {
 import { getRecentActivities } from "@/src/features/dashboard/actions"
 import Dashboard from "@/src/features/dashboard/Dashboard"
 
-export default async function DashboardPage() {
+export default async function DashboardPage(props: {
+  searchParams: Promise<{ layoutState?: string }>
+}) {
+  const searchParams = await props.searchParams
+  const layoutState = searchParams.layoutState
+
   const queryClient = new QueryClient()
 
   await queryClient.prefetchQuery({
@@ -18,7 +23,7 @@ export default async function DashboardPage() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Dashboard />
+      <Dashboard layoutState={layoutState} />
     </HydrationBoundary>
   )
 }
