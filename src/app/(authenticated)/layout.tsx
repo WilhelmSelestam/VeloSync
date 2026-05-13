@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation"
 import { PageHeader } from "../components/PageHeader"
 import { UserProvider } from "@/src/features/auth/hooks/use-user"
-import { getCurrentUser } from "@/src/features/auth/functions"
+import {
+  getCurrentUser,
+  getCurrentUserInfo,
+} from "@/src/features/auth/functions"
 
 export default async function AuthenticatedLayout({
   children,
@@ -14,8 +17,14 @@ export default async function AuthenticatedLayout({
     redirect("/login")
   }
 
+  const userInfo = await getCurrentUserInfo()
+
+  if (!userInfo) {
+    redirect("/login")
+  }
+
   return (
-    <UserProvider user={user}>
+    <UserProvider user={user} userInfo={userInfo}>
       <PageHeader user={user} />
       {children}
     </UserProvider>

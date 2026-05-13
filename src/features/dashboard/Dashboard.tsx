@@ -6,18 +6,13 @@ import { getRecentActivities } from "@/src/features/dashboard/actions"
 import { groupActivitiesByWeek, calculateWeekStats } from "./functions"
 import { DashboardHeader } from "./components/DashboardHeader"
 import { WeekSection } from "./components/WeekSection"
+import { useGetRecentActivities } from "../hooks/useGetRecentActivities"
 
 export default function Dashboard() {
   const [layout, setLayout] = useState<"grid" | "calendar">("grid")
 
-  const {
-    data: activities,
-    isLoading: isLoadingActivities,
-    isError: isActivitiesError,
-  } = useQuery({
-    queryKey: ["activities"],
-    queryFn: getRecentActivities,
-  })
+  const { activities, isLoadingActivities, isActivitiesError } =
+    useGetRecentActivities()
 
   if (isLoadingActivities)
     return <div className="p-8">Loading activities...</div>

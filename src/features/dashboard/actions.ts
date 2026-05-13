@@ -96,6 +96,14 @@ export async function getRecentActivities(): Promise<Activity[]> {
   }
 }
 
+export async function getActivity(activityId: string): Promise<Activity> {
+  const [activity] = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.id, activityId))
+  return activity
+}
+
 export async function getActivityStreams(
   internalActivityId: string,
 ): Promise<ActivityStream[]> {
