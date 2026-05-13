@@ -1,27 +1,13 @@
 "use client"
 
-import * as React from "react"
-import { Label, Pie, PieChart } from "recharts"
-import { ChartLegend, ChartLegendContent } from "@/src/components/ui/chart"
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/src/components/ui/chart"
-import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/dashboard/actions"
+import { type ChartConfig } from "@/src/components/ui/chart"
 import { useUser } from "../../auth/hooks/use-user"
-import { ZonePieChart } from "./ZonePieChart"
+import {
+  ZonePieChart,
+  ZonePieChartSkeleton,
+  ZonePieChartMessage,
+} from "./ZonePieChart"
+import { useGetActivityStreams } from "../../hooks/useGetActivityStreams"
 
 const chartConfig = {
   minutes: {
@@ -56,34 +42,25 @@ type HRPieCharProps = {
 export function HRPieChart({ activityId }: HRPieCharProps) {
   const user = useUser()
 
-  const userInfo = user?.userInfo.power_zones
+  const { streams, isLoading, isError } = useGetActivityStreams(activityId)
 
-  const {
-    data: streams,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["streams", activityId],
-    queryFn: () => getActivityStreams(activityId),
-  })
-
-  if (isLoading)
-    return (
-      <div className="text-sm text-slate-400">Loading heart rate data...</div>
-    )
+  if (isLoading) return <ZonePieChartSkeleton type="HR" />
   if (isError)
     return (
-      <div className="text-sm text-red-500">
-        Failed to load heart rate data.
-      </div>
+      <ZonePieChartMessage
+        type="HR"
+        message="Failed to load heart rate data."
+        error={true}
+      />
     )
 
   const hrStream = streams?.find((s) => s.type === "heartrate")
   if (!hrStream || !hrStream.data || hrStream.data.length === 0) {
     return (
-      <div className="text-sm text-slate-400">
-        No heart rate data available for this activity.
-      </div>
+      <ZonePieChartMessage
+        type="HR"
+        message="No heart rate data available for this activity."
+      />
     )
   }
 
@@ -94,12 +71,15 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
     zone_4: 0,
     zone_5: 0,
   }
+  const userHRZones = user?.userInfo.hearrate_zones
+  const HRZones =
+    userHRZones && userHRZones.length == 4 ? userHRZones : [120, 140, 160, 180]
 
   hrStream.data.map((hr) => {
-    if (hr < 120) zones["zone_1"]++
-    else if (hr < 140) zones["zone_2"]++
-    else if (hr < 160) zones["zone_3"]++
-    else if (hr < 180) zones["zone_4"]++
+    if (hr < HRZones[0]) zones["zone_1"]++
+    else if (hr < HRZones[1]) zones["zone_2"]++
+    else if (hr < HRZones[2]) zones["zone_3"]++
+    else if (hr < HRZones[3]) zones["zone_4"]++
     else zones["zone_5"]++
   })
 

@@ -1,27 +1,11 @@
 "use client"
 
-import * as React from "react"
-import { Label, Pie, PieChart } from "recharts"
-import { ChartLegend, ChartLegendContent } from "@/src/components/ui/chart"
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/src/components/ui/chart"
+import { type ChartConfig } from "@/src/components/ui/chart"
 import { useQuery } from "@tanstack/react-query"
 import { getActivityStreams } from "@/src/features/dashboard/actions"
 import { useUser } from "../../auth/hooks/use-user"
-import { ZonePieChart } from "./ZonePieChart"
+import { ZonePieChart, ZonePieChartSkeleton, ZonePieChartMessage } from "./ZonePieChart"
+import { useGetPowerStream } from "../../hooks/useGetPowerStream"
 
 const chartConfig = {
   minutes: {
@@ -64,31 +48,19 @@ type PowerPieCharProps = {
 export function PowerPieChart({ activityId }: PowerPieCharProps) {
   const user = useUser()
 
-  const userInfo = user?.userInfo.power_zones
-
   const {
-    data: streams,
+    stream: powerStream,
     isLoading,
     isError,
-  } = useQuery({
-    queryKey: ["streams", activityId],
-    queryFn: () => getActivityStreams(activityId),
-  })
+  } = useGetPowerStream(activityId)
 
   if (isLoading)
-    return <div className="text-sm text-slate-400">Loading power data...</div>
+    return <ZonePieChartSkeleton type="Power" />
   if (isError)
-    return (
-      <div className="text-sm text-red-500">Failed to load power data.</div>
-    )
+    return <ZonePieChartMessage type="Power" message="Failed to load power data." error={true} />
 
-  const powerStream = streams?.find((s) => s.type === "watts")
   if (!powerStream || !powerStream.data || powerStream.data.length === 0) {
-    return (
-      <div className="text-sm text-slate-400">
-        No power data available for this activity.
-      </div>
-    )
+    return <ZonePieChartMessage type="Power" message="No power data available for this activity." />
   }
 
   const zones = {
@@ -101,13 +73,19 @@ export function PowerPieChart({ activityId }: PowerPieCharProps) {
     zone_7: 0,
   }
 
+  const userPowerZones = user?.userInfo.power_zones
+  const powerZones =
+    userPowerZones && userPowerZones.length == 6
+      ? userPowerZones
+      : [180, 232, 280, 325, 272, 265]
+
   powerStream.data.map((power) => {
-    if (power < 179) zones["zone_1"]++
-    else if (power < 232) zones["zone_2"]++
-    else if (power < 280) zones["zone_3"]++
-    else if (power < 325) zones["zone_4"]++
-    else if (power < 272) zones["zone_5"]++
-    else if (power < 465) zones["zone_6"]++
+    if (power < powerZones[0]) zones["zone_1"]++
+    else if (power < powerZones[1]) zones["zone_2"]++
+    else if (power < powerZones[2]) zones["zone_3"]++
+    else if (power < powerZones[3]) zones["zone_4"]++
+    else if (power < powerZones[4]) zones["zone_5"]++
+    else if (power < powerZones[5]) zones["zone_6"]++
     else zones["zone_7"]++
   })
 

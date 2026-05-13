@@ -1,14 +1,12 @@
 "use client"
 
-import * as React from "react"
 import { Label, Pie, PieChart } from "recharts"
 import { ChartLegend, ChartLegendContent } from "@/src/components/ui/chart"
+import { Loader2 } from "lucide-react"
 
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
@@ -18,9 +16,6 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/src/components/ui/chart"
-import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/dashboard/actions"
-import { useUser } from "../../auth/hooks/use-user"
 
 type ZonePieCharProps = {
   chartData: {
@@ -47,7 +42,7 @@ export function ZonePieChart({
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square min-h-[250px] w-full max-w-[250px]"
+          className="mx-auto aspect-square min-h-62.5 w-full max-w-62.5"
         >
           <PieChart>
             <ChartLegend
@@ -104,7 +99,42 @@ export function ZonePieChart({
           </PieChart>
         </ChartContainer>
       </CardContent>
-      {/* <CardFooter className="flex-col gap-2 text-sm"></CardFooter> */}
+    </Card>
+  )
+}
+
+export function ZonePieChartSkeleton({ type }: { type: string }) {
+  return (
+    <Card className="flex flex-col rounded-xl min-h-75 w-62.5">
+      <CardHeader className="items-center pb-0">
+        <CardTitle>{type} Zone Distrubution</CardTitle>
+      </CardHeader>
+      <CardContent className="flex-1 pb-0 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+      </CardContent>
+    </Card>
+  )
+}
+
+export function ZonePieChartMessage({
+  type,
+  message,
+  error = false,
+}: {
+  type: string
+  message: string
+  error?: boolean
+}) {
+  return (
+    <Card className="flex flex-col rounded-xl min-h-75 w-62.5">
+      <CardHeader className="items-center pb-0">
+        <CardTitle>{type} Zone Distrubution</CardTitle>
+      </CardHeader>
+      <CardContent className="flex-1 pb-0 flex items-center justify-center">
+        <p className={`text-sm ${error ? "text-red-500" : "text-slate-400"}`}>
+          {message}
+        </p>
+      </CardContent>
     </Card>
   )
 }

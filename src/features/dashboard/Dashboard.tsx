@@ -1,8 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { getRecentActivities } from "@/src/features/dashboard/actions"
 import { groupActivitiesByWeek, calculateWeekStats } from "./functions"
 import { DashboardHeader } from "./components/DashboardHeader"
 import { WeekSection } from "./components/WeekSection"

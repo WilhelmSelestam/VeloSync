@@ -120,7 +120,7 @@ export function ZoneHistogramPieChart({
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square min-h-[150px] w-full max-w-[250px]"
+          className="mx-auto aspect-square min-h-37.5 w-full max-w-62.5"
         >
           <PieChart>
             <ChartTooltip

@@ -2,7 +2,7 @@
 
 import { db } from "@/src/lib/db"
 import { activities, syncState, Activity } from "@/src/lib/db/schema/activities"
-import { eq, sql } from "drizzle-orm"
+import { eq, sql, and } from "drizzle-orm"
 import { mapToActivityData } from "@/src/features/mappers"
 import { IntervalsActivityResponseSchema } from "@/src/features/types"
 import {
@@ -150,48 +150,16 @@ export async function getActivityStreams(
   return savedStreams
 }
 
-export async function getPowerSteamForActivity(internalActivityId: string) {
-  const existingStreams = await db
+export async function getPowerStreamForActivity(internalActivityId: string) {
+  const result = await db
     .select()
     .from(activityStreams)
-    .where(eq(activityStreams.type, "watts"))
-    .$dynamic()
-    .where(eq(activityStreams.activity_id, internalActivityId))
+    .where(
+      and(
+        eq(activityStreams.type, "watts"),
+        eq(activityStreams.activity_id, internalActivityId),
+      ),
+    )
 
-  if (existingStreams.length > 0) {
-    return existingStreams
-  }
-
-  const [activity] = await db
-    .select({ externalId: activities.provider_activity_id })
-    .from(activities)
-    .where(eq(activities.id, internalActivityId))
-
-  if (!activity) {
-    throw new Error("Activity not found in database. Cannot fetch streams.")
-  }
-
-  const res = await fetch(
-    `${BASE_URL}/activity/${activity.externalId}/streams`,
-    {
-      headers: { Authorization: authHeader },
-    },
-  )
-
-  if (!res.ok) throw new Error("Failed to fetch streams from Intervals.icu")
-
-  const rawStreams: any[] = await res.json()
-
-  const streamsToInsert: InsertActivityStream[] = rawStreams.map((stream) => ({
-    activity_id: internalActivityId,
-    type: stream.type,
-    data: stream.data,
-  }))
-
-  const savedStreams = await db
-    .insert(activityStreams)
-    .values(streamsToInsert)
-    .returning()
-
-  return savedStreams
+  return result.length > 0 ? result[0] : null
 }

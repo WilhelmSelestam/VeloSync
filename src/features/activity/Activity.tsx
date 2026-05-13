@@ -1,12 +1,10 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/dashboard/actions"
 import { ParentSize } from "@visx/responsive"
 import { EventEmitterProvider } from "@visx/xychart"
 import { useSearchParams } from "next/navigation"
-import DataStreamChart, { DataPoint } from "./components/DataStreamChart"
+import DataStreamChart from "./components/DataStreamChart"
 import { downsampleStreams } from "./functions"
 import { User } from "@/src/lib/db/schema/users"
 import { type Activity } from "@/src/lib/db/schema/activities"
