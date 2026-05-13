@@ -8,8 +8,19 @@ import { EventEmitterProvider } from "@visx/xychart"
 import { useSearchParams } from "next/navigation"
 import DataStreamChart, { DataPoint } from "./components/DataStreamChart"
 import { downsampleStreams } from "./functions"
+import { User } from "@/src/lib/db/schema/users"
+import { type Activity } from "@/src/lib/db/schema/activities"
 
-export default function Activity() {
+import { useGetActivityStreams } from "../hooks/useGetActivityStreams"
+import { HRPieChart } from "./components/HRPieChart"
+import { PowerPieChart } from "./components/PowerPieChart"
+
+type ActivityProps = {
+  userInfo: User
+  activity: Activity
+}
+
+export default function Activity({ userInfo, activity }: ActivityProps) {
   const searchParams = useSearchParams()
   const activityId = searchParams.get("activityId") || null
 
@@ -19,15 +30,7 @@ export default function Activity() {
 
   const [smoothingSeconds, setSmoothingSeconds] = useState<number>(5)
 
-  const {
-    data: streams,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["streams", activityId],
-    queryFn: () => getActivityStreams(activityId!),
-    enabled: !!activityId,
-  })
+  const { streams, isLoading, isError } = useGetActivityStreams(activityId)
 
   const chartData = useMemo(() => {
     if (!streams) return { hrData: undefined, powerData: undefined }
@@ -56,9 +59,7 @@ export default function Activity() {
     <main className="min-h-screen p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         <header className="mb-8 border-b pb-4 flex justify-between items-end">
-          <h1 className="text-3xl font-extrabold text-slate-800">
-            Activity Dashboard
-          </h1>
+          <h1 className="text-3xl font-extrabold">{activity.name}</h1>
 
           <div className="flex gap-4 items-center">
             <div className="flex items-center gap-2">
@@ -85,6 +86,11 @@ export default function Activity() {
             </div> */}
           </div>
         </header>
+
+        <div className="flex flex-row gap-6 mx-auto justify-center items-center">
+          <HRPieChart activityId={activity.id} />
+          <PowerPieChart activityId={activity.id} />
+        </div>
 
         <EventEmitterProvider>
           <div className="flex flex-col gap-6">

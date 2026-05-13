@@ -85,11 +85,21 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  --hr_zone_1: #61cdff;
-  --hr_zone_2: #80ff46;
-  --hr_zone_3: #fffc4a;
-  --hr_zone_4: #ffb937;
-  --hr_zone_5: #ff2d2d;
+  /* Heart Rate Zones */
+  --hr_zone_1: #3b82f6;
+  --hr_zone_2: #10b981;
+  --hr_zone_3: #fbbf24;
+  --hr_zone_4: #f97316;
+  --hr_zone_5: #ef4444;
+
+  /* Power Zones */
+  --power_zone_1: #3b82f6;
+  --power_zone_2: #10b981;
+  --power_zone_3: #fbbf24;
+  --power_zone_4: #f97316;
+  --power_zone_5: #ef4444;
+  --power_zone_6: #8b5cf6;
+  --power_zone_7: #d946ef;
 }
 
 .dark {
