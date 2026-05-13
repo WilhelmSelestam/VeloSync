@@ -17,7 +17,7 @@ export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
         <button
           onClick={() => setLayout(LayoutOptions.Grid)}
           className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-            layout === "grid"
+            layout === LayoutOptions.Grid
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}
@@ -27,7 +27,7 @@ export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
         <button
           onClick={() => setLayout(LayoutOptions.Calender)}
           className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-            layout === "calendar"
+            layout === LayoutOptions.Calender
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}

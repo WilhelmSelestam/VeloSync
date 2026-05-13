@@ -30,8 +30,20 @@ export const syncState = pgTable("sync_state", {
   last_synced_at: timestamp().notNull(),
 })
 
+export const plannedWorkouts = pgTable("planned_workouts", {
+  id: uuid().defaultRandom().primaryKey(),
+  provider_activity_id: text().notNull().unique(),
+  start_date_local: text().notNull(),
+})
+
 export const insertActivitySchema = createInsertSchema(activities)
 export const selectActivitySchema = createSelectSchema(activities)
 
 export type Activity = typeof activities.$inferSelect
 export type InsertActivity = typeof activities.$inferInsert
+
+export const insertPlannedWorkoutSchema = createInsertSchema(plannedWorkouts)
+export const selectPlannedWorkoutSchema = createSelectSchema(plannedWorkouts)
+
+export type PlannedWorkout = typeof plannedWorkouts.$inferSelect
+export type InsertPlannedWorkout = typeof plannedWorkouts.$inferInsert

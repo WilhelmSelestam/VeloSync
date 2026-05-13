@@ -26,7 +26,7 @@ const formatDuration = (totalSeconds: number) => {
   return `${minutes}m`
 }
 
-export function StrengthActivityCard({
+export function WeightTrainingActivityCard({
   activityData,
 }: StrengthActivityCardProps) {
   const router = useRouter()
@@ -47,13 +47,10 @@ export function StrengthActivityCard({
           <CardTitle className="text-lg line-clamp-1" title={activityData.name}>
             {activityData.name}
           </CardTitle>
-          {/* <CardDescription className="line-clamp-2 min-h-10">
-            {activityData.description || "No description provided."}
-          </CardDescription> */}
         </CardHeader>
 
         <CardContent className="grow">
-          <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm">
+          <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm pt-2">
             <div className="flex flex-col">
               <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
                 Time

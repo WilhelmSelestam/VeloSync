@@ -63,7 +63,7 @@ export function CyclingActivityCard({
       </CardHeader>
 
       <CardContent className="grow">
-        <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm">
+        <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm pt-2 pb-2">
           <div className="flex flex-col">
             <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
               Distance

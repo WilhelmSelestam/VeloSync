@@ -6,6 +6,7 @@ import { groupActivitiesByWeek, calculateWeekStats } from "./functions"
 import { DashboardHeader } from "./components/DashboardHeader"
 import { WeekSection } from "./components/WeekSection"
 import { useGetRecentActivities } from "../hooks/useGetRecentActivities"
+import { useGetPlannedWorkouts } from "../hooks/useGetPlannedWorkouts"
 
 type DashboardProps = {
   layoutState?: string
@@ -17,7 +18,6 @@ export enum LayoutOptions {
 }
 
 export default function Dashboard({ layoutState }: DashboardProps) {
-  // Validate the incoming string against our enum, default to Grid
   const initialLayout = Object.values(LayoutOptions).includes(
     layoutState as LayoutOptions,
   )
@@ -40,17 +40,20 @@ export default function Dashboard({ layoutState }: DashboardProps) {
   const { activities, isLoadingActivities, isActivitiesError } =
     useGetRecentActivities()
 
-  if (isLoadingActivities)
-    return <div className="p-8">Loading activities...</div>
+  const { plannedWorkouts, isLoadingPlannedWorkouts, isPlannedWorkoutsError } =
+    useGetPlannedWorkouts()
 
-  if (isActivitiesError)
-    return <div className="p-8">Error Loading activities...</div>
+  if (isLoadingActivities || isLoadingPlannedWorkouts)
+    return <div className="p-8">Loading ...</div>
+
+  if (isActivitiesError || isPlannedWorkoutsError)
+    return <div className="p-8">Error Loading ...</div>
 
   const { groupedActivities, sortedWeeks } = activities
     ? groupActivitiesByWeek(activities)
     : { groupedActivities: {}, sortedWeeks: [] }
 
-  // console.log(groupedActivities)
+  console.log(plannedWorkouts)
 
   return (
     <main className="min-h-screen p-8">

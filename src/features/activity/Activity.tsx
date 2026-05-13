@@ -3,12 +3,10 @@
 import { useState, useMemo } from "react"
 import { ParentSize } from "@visx/responsive"
 import { EventEmitterProvider } from "@visx/xychart"
-import { useSearchParams } from "next/navigation"
 import DataStreamChart from "./components/DataStreamChart"
 import { downsampleStreams } from "./functions"
 import { User } from "@/src/lib/db/schema/users"
 import { type Activity } from "@/src/lib/db/schema/activities"
-
 import { useGetActivityStreams } from "../hooks/useGetActivityStreams"
 import { HRPieChart } from "./components/HRPieChart"
 import { PowerPieChart } from "./components/PowerPieChart"
@@ -19,16 +17,13 @@ type ActivityProps = {
 }
 
 export default function Activity({ userInfo, activity }: ActivityProps) {
-  const searchParams = useSearchParams()
-  const activityId = searchParams.get("activityId") || null
-
   const [zoomDomain, setZoomDomain] = useState<[number, number] | undefined>(
     undefined,
   )
 
   const [smoothingSeconds, setSmoothingSeconds] = useState<number>(5)
 
-  const { streams, isLoading, isError } = useGetActivityStreams(activityId)
+  const { streams, isLoading, isError } = useGetActivityStreams(activity.id)
 
   const chartData = useMemo(() => {
     if (!streams) return { hrData: undefined, powerData: undefined }
@@ -40,7 +35,7 @@ export default function Activity({ userInfo, activity }: ActivityProps) {
     const hrData = downsampleStreams(rawTime, rawHR, smoothingSeconds)
     const powerData = downsampleStreams(rawTime, rawPower, smoothingSeconds)
 
-    console.log(streams)
+    // console.log(streams)
 
     return { hrData, powerData }
   }, [streams, smoothingSeconds])

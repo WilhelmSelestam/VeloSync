@@ -38,6 +38,14 @@ const formatDuration = (totalSeconds: number) => {
   return `${minutes}m ${seconds}s`
 }
 
+const formatPace = (speedMs: number) => {
+  if (!speedMs || speedMs === 0) return "0:00"
+  const paceSecondsPerKm = 1000 / speedMs
+  const paceMinutes = Math.floor(paceSecondsPerKm / 60)
+  const paceSeconds = Math.round(paceSecondsPerKm % 60)
+  return `${paceMinutes}:${paceSeconds.toString().padStart(2, "0")}`
+}
+
 export function RunningActivityCard({
   activityData,
 }: RunningActivityCardProps) {
@@ -49,7 +57,7 @@ export function RunningActivityCard({
   params.set("activityId", activityData.id)
 
   const distanceKm = (activityData.distance / 1000).toFixed(2)
-  const speedKmh = (activityData.average_speed * 3.6).toFixed(1)
+  const formattedPace = formatPace(activityData.average_speed)
 
   const activitySearchParam = "/activity/" + activityData.name
 
@@ -71,13 +79,10 @@ export function RunningActivityCard({
           <CardTitle className="text-lg line-clamp-1" title={activityData.name}>
             {activityData.name}
           </CardTitle>
-          <CardDescription className="line-clamp-2 min-h-10">
-            {activityData.description || "No description provided."}
-          </CardDescription>
         </CardHeader>
 
         <CardContent className="grow">
-          <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm">
+          <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm pb-2 pt-2">
             <div className="flex flex-col">
               <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
                 Distance
@@ -98,24 +103,6 @@ export function RunningActivityCard({
 
             <div className="flex flex-col">
               <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
-                Avg Power
-              </span>
-              <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 rounded-md w-fit">
-                {Math.round(activityData.average_power)} W
-              </span>
-            </div>
-
-            <div className="flex flex-col">
-              <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
-                Normalized Power
-              </span>
-              <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 rounded-md w-fit">
-                {Math.round(activityData.normalized_power)} W
-              </span>
-            </div>
-
-            <div className="flex flex-col">
-              <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
                 Avg HR
               </span>
               <span className="font-medium text-slate-800 px-2 py-0.5 bg-red-100 rounded-md w-fit">
@@ -125,10 +112,10 @@ export function RunningActivityCard({
 
             <div className="flex flex-col">
               <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">
-                Avg Speed
+                Avg Pace
               </span>
               <span className="font-medium text-slate-800">
-                {speedKmh} km/h
+                {formattedPace} /km
               </span>
             </div>
           </div>
