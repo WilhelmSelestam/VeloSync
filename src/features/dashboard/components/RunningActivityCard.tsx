@@ -10,21 +10,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Activity } from "@/src/lib/db/schema/activities"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/dashboard/actions"
+import { Workout } from "@/src/features/types/workout"
 import {
   Bar,
   BarChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
+  ResponsiveContainer,
 } from "recharts"
+import { useQuery } from "@tanstack/react-query"
+import { getActivityStreams } from "../actions"
+import { useRouter } from "next/navigation"
+
+type CompletedRunning = Extract<
+  Workout,
+  { status: "completed"; type: "Run" | "running" }
+>
 
 type RunningActivityCardProps = {
-  activityData: Activity
+  workout: CompletedRunning
 }
 
 const formatDuration = (totalSeconds: number) => {
@@ -46,20 +51,12 @@ const formatPace = (speedMs: number) => {
   return `${paceMinutes}:${paceSeconds.toString().padStart(2, "0")}`
 }
 
-export function RunningActivityCard({
-  activityData,
-}: RunningActivityCardProps) {
+export function RunningActivityCard({ workout }: RunningActivityCardProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [isExpanded, setIsExpanded] = useState(false)
 
-  const params = new URLSearchParams(searchParams.toString())
-  params.set("activityId", activityData.id)
-
-  const distanceKm = (activityData.distance / 1000).toFixed(2)
-  const formattedPace = formatPace(activityData.average_speed)
-
-  const activitySearchParam = "/activity/" + activityData.name
+  const distanceKm = (workout.distance / 1000).toFixed(2)
+  const formattedPace = formatPace(workout.averageSpeed)
 
   return (
     <Card
@@ -76,8 +73,8 @@ export function RunningActivityCard({
     >
       <div className="flex flex-col grow">
         <CardHeader>
-          <CardTitle className="text-lg line-clamp-1" title={activityData.name}>
-            {activityData.name}
+          <CardTitle className="text-lg line-clamp-1" title={workout.title}>
+            {workout.title}
           </CardTitle>
         </CardHeader>
 
@@ -97,7 +94,7 @@ export function RunningActivityCard({
                 Time
               </span>
               <span className="font-medium text-slate-800">
-                {formatDuration(activityData.moving_time)}
+                {formatDuration(workout.duration)}
               </span>
             </div>
 
@@ -106,7 +103,7 @@ export function RunningActivityCard({
                 Avg HR
               </span>
               <span className="font-medium text-slate-800 px-2 py-0.5 bg-red-100 rounded-md w-fit">
-                {Math.round(activityData.average_heartrate)} bpm
+                {Math.round(workout.averageHeartRate)} bpm
               </span>
             </div>
 
@@ -127,7 +124,7 @@ export function RunningActivityCard({
             className="w-full"
             onClick={(e) => {
               e.stopPropagation()
-              router.push(activitySearchParam + "?" + params.toString())
+              router.push(`/workout/${workout.id}`)
             }}
           >
             View Details
@@ -141,7 +138,7 @@ export function RunningActivityCard({
           <h4 className="text-sm font-semibold text-slate-600 mb-2">
             Time in Heart Rate Zones
           </h4>
-          <HeartRateChart activityId={activityData.id} />
+          <HeartRateChart activityId={workout.id} />
         </div>
       )}
     </Card>

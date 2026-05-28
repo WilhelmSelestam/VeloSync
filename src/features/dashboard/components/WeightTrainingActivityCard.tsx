@@ -8,11 +8,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Activity } from "@/src/lib/db/schema/activities"
-import { useRouter, useSearchParams } from "next/navigation"
+import { Workout } from "@/src/features/types/workout"
+import { useRouter } from "next/navigation"
+
+type CompletedStrength = Extract<
+  Workout,
+  { status: "completed"; type: "WeightTraining" | "strength" }
+>
 
 type StrengthActivityCardProps = {
-  activityData: Activity
+  workout: CompletedStrength
 }
 
 const formatDuration = (totalSeconds: number) => {
@@ -27,25 +32,24 @@ const formatDuration = (totalSeconds: number) => {
 }
 
 export function WeightTrainingActivityCard({
-  activityData,
+  workout,
 }: StrengthActivityCardProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [isExpanded, setIsExpanded] = useState(false)
-
-  const params = new URLSearchParams(searchParams.toString())
-  params.set("activityId", activityData.id)
 
   return (
     <Card
       className={
         "w-full rounded-md max-w-sm flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300 cursor-pointer"
       }
+      onClick={(e) => {
+        router.push(`/workout/${workout.id}`)
+      }}
     >
       <div className="flex flex-col grow">
         <CardHeader>
-          <CardTitle className="text-lg line-clamp-1" title={activityData.name}>
-            {activityData.name}
+          <CardTitle className="text-lg line-clamp-1" title={workout.title}>
+            {workout.title}
           </CardTitle>
         </CardHeader>
 
@@ -56,7 +60,7 @@ export function WeightTrainingActivityCard({
                 Time
               </span>
               <span className="font-medium text-slate-800">
-                {formatDuration(activityData.moving_time)}
+                {formatDuration(workout.duration)}
               </span>
             </div>
 
@@ -65,7 +69,7 @@ export function WeightTrainingActivityCard({
                 Avg HR
               </span>
               <span className="font-medium text-slate-800 px-2 py-0.5 bg-red-100 rounded-md w-fit">
-                {Math.round(activityData.average_heartrate)} bpm
+                {Math.round(workout.averageHeartRate)} bpm
               </span>
             </div>
           </div>

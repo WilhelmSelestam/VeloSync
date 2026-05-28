@@ -5,8 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { groupActivitiesByWeek, calculateWeekStats } from "./functions"
 import { DashboardHeader } from "./components/DashboardHeader"
 import { WeekSection } from "./components/WeekSection"
-import { useGetRecentActivities } from "../hooks/useGetRecentActivities"
-import { useGetPlannedWorkouts } from "../hooks/useGetPlannedWorkouts"
+import { useGetUnifiedWorkouts } from "../hooks/useGetUnifiedWorkouts"
 
 type DashboardProps = {
   layoutState?: string
@@ -37,23 +36,15 @@ export default function Dashboard({ layoutState }: DashboardProps) {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  const { activities, isLoadingActivities, isActivitiesError } =
-    useGetRecentActivities()
+  const { data: workouts, isLoading, isError } = useGetUnifiedWorkouts()
 
-  const { plannedWorkouts, isLoadingPlannedWorkouts, isPlannedWorkoutsError } =
-    useGetPlannedWorkouts()
+  if (isLoading) return <div className="p-8">Loading ...</div>
 
-  if (isLoadingActivities || isLoadingPlannedWorkouts)
-    return <div className="p-8">Loading ...</div>
+  if (isError) return <div className="p-8">Error Loading ...</div>
 
-  if (isActivitiesError || isPlannedWorkoutsError)
-    return <div className="p-8">Error Loading ...</div>
-
-  const { groupedActivities, sortedWeeks } = activities
-    ? groupActivitiesByWeek(activities)
-    : { groupedActivities: {}, sortedWeeks: [] }
-
-  console.log(plannedWorkouts)
+  const { groupedData, sortedWeeks } = workouts
+    ? groupActivitiesByWeek(workouts)
+    : { groupedData: {}, sortedWeeks: [] }
 
   return (
     <main className="min-h-screen p-8">
@@ -61,13 +52,13 @@ export default function Dashboard({ layoutState }: DashboardProps) {
         <DashboardHeader layout={layout} setLayout={handleSetLayout} />
 
         {sortedWeeks.map((weekKey) => {
-          const weekActivities = groupedActivities[weekKey]
-          const stats = calculateWeekStats(weekKey, weekActivities)
+          const weekData = groupedData[weekKey]
+          const stats = calculateWeekStats(weekKey, weekData.workouts)
 
           return (
             <WeekSection
               key={weekKey}
-              activities={weekActivities}
+              workouts={weekData.workouts}
               layout={layout}
               stats={stats}
             />

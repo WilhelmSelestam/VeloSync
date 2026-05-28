@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { LayoutOptions } from "../Dashboard"
+import { LayoutOptions } from "../Dashboard";
 
 interface DashboardHeaderProps {
-  layout: LayoutOptions
-  setLayout: (layout: LayoutOptions) => void
+  layout: LayoutOptions;
+  setLayout: (layout: LayoutOptions) => void;
 }
 
 export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
@@ -36,5 +36,5 @@ export function DashboardHeader({ layout, setLayout }: DashboardHeaderProps) {
         </button>
       </div>
     </header>
-  )
+  );
 }
