@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { IntervalsActivity, IntervalsPlannedWorkout } from "./types"
+import { IntervalsActivity, IntervalsPlannedWorkout } from "./types/intervals"
 import {
   InsertActivity,
   InsertPlannedWorkout,
@@ -7,9 +7,11 @@ import {
 
 export function mapToActivityData(
   rawActivity: IntervalsActivity,
+  userId: string,
 ): InsertActivity {
   return {
     provider_activity_id: rawActivity.id,
+    user_id: userId,
     name: rawActivity.name || "Untitled Activity",
     start_date_local: rawActivity.start_date_local,
     description: rawActivity.description || "",
@@ -26,9 +28,14 @@ export function mapToActivityData(
 
 export function mapToPlannedWorkoutData(
   rawActivity: IntervalsPlannedWorkout,
+  userId: string,
 ): InsertPlannedWorkout {
   return {
     provider_activity_id: rawActivity.id.toString(),
     start_date_local: rawActivity.start_date_local,
+    name: rawActivity.name || "Untitled Activity",
+    type: rawActivity.type,
+    description: rawActivity.description,
+    user_id: userId,
   }
 }

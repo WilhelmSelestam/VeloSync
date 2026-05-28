@@ -326,6 +326,9 @@ export type IntervalsActivity = z.infer<typeof IntervalsActivitySchema>
 export const IntervalsPlannedWorkoutSchema = z.object({
   id: z.number().int(),
   start_date_local: z.string(),
+  type: z.string(),
+  description: z.string().nullish(),
+  name: z.string(),
 })
 
 export const IntervalsPlannedWorkoutResponseSchema = z.array(

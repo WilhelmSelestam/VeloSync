@@ -1,1 +1,0 @@
-ALTER TABLE "activities" ADD CONSTRAINT "activities_provider_activity_id_key" UNIQUE("provider_activity_id");

@@ -1,14 +1,22 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "73aa357f-2b4d-414d-92ce-4e2a5c7d334a",
-  "prevIds": [
-    "91af1d3f-720c-4db6-a99f-e629cd813c67"
-  ],
+  "id": "33d8701e-084d-4c3e-98af-aa898be20fb3",
+  "prevIds": ["fc91b87f-642e-49f6-b22f-92ec976c825d"],
   "ddl": [
+    {
+      "name": "vault",
+      "entityType": "schemas"
+    },
     {
       "isRlsEnabled": false,
       "name": "activities",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "planned_workouts",
       "entityType": "tables",
       "schema": "public"
     },
@@ -20,9 +28,21 @@
     },
     {
       "isRlsEnabled": false,
-      "name": "activityStreams",
+      "name": "activity_streams",
       "entityType": "tables",
       "schema": "public"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "user_integrations",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "secrets",
+      "entityType": "tables",
+      "schema": "vault"
     },
     {
       "isRlsEnabled": false,
@@ -45,6 +65,19 @@
       "generated": null,
       "identity": null,
       "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "activities"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "user_id",
       "entityType": "columns",
       "schema": "public",
       "table": "activities"
@@ -182,6 +215,19 @@
     {
       "type": "text",
       "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "type",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "activities"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
@@ -206,6 +252,45 @@
       "table": "activities"
     },
     {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "planned_workouts"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "provider_activity_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "planned_workouts"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "start_date_local",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "planned_workouts"
+    },
+    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -214,6 +299,19 @@
       "generated": null,
       "identity": null,
       "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "sync_state"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "user_id",
       "entityType": "columns",
       "schema": "public",
       "table": "sync_state"
@@ -242,7 +340,7 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
-      "table": "activityStreams"
+      "table": "activity_streams"
     },
     {
       "type": "uuid",
@@ -255,7 +353,7 @@
       "name": "activity_id",
       "entityType": "columns",
       "schema": "public",
-      "table": "activityStreams"
+      "table": "activity_streams"
     },
     {
       "type": "text",
@@ -268,7 +366,7 @@
       "name": "type",
       "entityType": "columns",
       "schema": "public",
-      "table": "activityStreams"
+      "table": "activity_streams"
     },
     {
       "type": "real",
@@ -281,7 +379,176 @@
       "name": "data",
       "entityType": "columns",
       "schema": "public",
-      "table": "activityStreams"
+      "table": "activity_streams"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "user_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "external_user_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "provider_name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "encrypted_api_key_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "description",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "secret",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "key_id",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "vault",
+      "table": "secrets"
     },
     {
       "type": "uuid",
@@ -454,31 +721,62 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "activity_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
-      "tableTo": "activities",
-      "columnsTo": [
-        "id"
-      ],
+      "tableTo": "users",
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "activityStreams_activity_id_activities_id_fkey",
+      "onDelete": "NO ACTION",
+      "name": "activities_user_id_users_id_fkey",
       "entityType": "fks",
       "schema": "public",
-      "table": "activityStreams"
+      "table": "activities"
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "sync_state_user_id_users_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "sync_state"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["activity_id"],
+      "schemaTo": "public",
+      "tableTo": "activities",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "activity_streams_activity_id_activities_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "activity_streams"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "user_integrations_user_id_users_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "notes_user_id_users_id_fkey",
@@ -487,9 +785,7 @@
       "table": "notes"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "activities_pkey",
       "schema": "public",
@@ -497,9 +793,15 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "planned_workouts_pkey",
+      "schema": "public",
+      "table": "planned_workouts",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "sync_state_pkey",
       "schema": "public",
@@ -507,19 +809,31 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
-      "name": "activityStreams_pkey",
+      "name": "activity_streams_pkey",
       "schema": "public",
-      "table": "activityStreams",
+      "table": "activity_streams",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "user_integrations_pkey",
+      "schema": "public",
+      "table": "user_integrations",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "secrets_pkey",
+      "schema": "vault",
+      "table": "secrets",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "notes_pkey",
       "schema": "public",
@@ -527,9 +841,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "users_pkey",
       "schema": "public",
@@ -537,10 +849,17 @@
       "entityType": "pks"
     },
     {
+      "nameExplicit": true,
+      "columns": ["user_id", "provider_name"],
+      "nullsNotDistinct": false,
+      "name": "user_provider_unique",
+      "entityType": "uniques",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
       "nameExplicit": false,
-      "columns": [
-        "provider_activity_id"
-      ],
+      "columns": ["provider_activity_id"],
       "nullsNotDistinct": false,
       "name": "activities_provider_activity_id_key",
       "schema": "public",
@@ -549,14 +868,32 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "email"
-      ],
+      "columns": ["provider_activity_id"],
+      "nullsNotDistinct": false,
+      "name": "planned_workouts_provider_activity_id_key",
+      "schema": "public",
+      "table": "planned_workouts",
+      "entityType": "uniques"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["email"],
       "nullsNotDistinct": false,
       "name": "users_email_key",
       "schema": "public",
       "table": "users",
       "entityType": "uniques"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "ALL",
+      "roles": ["authenticated"],
+      "using": "(auth.uid() = user_id)",
+      "withCheck": "(auth.uid() = user_id)",
+      "name": "Users can access their own integrations",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "user_integrations"
     }
   ],
   "renames": []

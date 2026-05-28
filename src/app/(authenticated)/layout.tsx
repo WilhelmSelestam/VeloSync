@@ -12,14 +12,9 @@ export default async function AuthenticatedLayout({
   children: React.ReactNode
 }) {
   const user = await getCurrentUser()
-
-  if (!user) {
-    redirect("/login")
-  }
-
   const userInfo = await getCurrentUserInfo()
 
-  if (!userInfo) {
+  if (!user || !userInfo) {
     redirect("/login")
   }
 

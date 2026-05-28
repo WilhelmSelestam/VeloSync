@@ -10,22 +10,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Activity } from "@/src/lib/db/schema/activities"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/dashboard/actions"
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
+import { Workout } from "@/src/features/types/workout"
+import { useRouter } from "next/navigation"
 import { ZoneHistogramPieChart } from "./ZoneHistogramPieChart"
 
+type CompletedCycling = Extract<
+  Workout,
+  { status: "completed"; type: "Ride" | "cycling" }
+>
+
 type CyclingActivityCardProps = {
-  activityData: Activity
+  workout: CompletedCycling
 }
 
 const formatDuration = (totalSeconds: number) => {
@@ -39,26 +34,18 @@ const formatDuration = (totalSeconds: number) => {
   return `${minutes}m`
 }
 
-export function CyclingActivityCard({
-  activityData,
-}: CyclingActivityCardProps) {
+export function CyclingActivityCard({ workout }: CyclingActivityCardProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [isExpanded, setIsExpanded] = useState(false)
 
-  const params = new URLSearchParams(searchParams.toString())
-  params.set("activityId", activityData.id)
-
-  const distanceKm = (activityData.distance / 1000).toFixed(0)
-  const speedKmh = (activityData.average_speed * 3.6).toFixed(1)
-
-  const activitySearchParam = "/activity/" + activityData.name
+  const distanceKm = (workout.distance / 1000).toFixed(0)
+  const speedKmh = (workout.averageSpeed * 3.6).toFixed(1)
 
   const cardInner = (
     <div className="flex flex-col grow">
       <CardHeader>
-        <CardTitle className="text-lg line-clamp-1" title={activityData.name}>
-          {activityData.name}
+        <CardTitle className="text-lg line-clamp-1" title={workout.title}>
+          {workout.title}
         </CardTitle>
       </CardHeader>
 
@@ -76,7 +63,7 @@ export function CyclingActivityCard({
               Time
             </span>
             <span className="font-medium text-slate-800">
-              {formatDuration(activityData.moving_time)}
+              {formatDuration(workout.durationMinutes * 60)}
             </span>
           </div>
 
@@ -85,7 +72,7 @@ export function CyclingActivityCard({
               Avg Power
             </span>
             <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 rounded-md w-fit">
-              {Math.round(activityData.average_power)} W
+              {Math.round(workout.averagePower)} W
             </span>
           </div>
 
@@ -94,7 +81,7 @@ export function CyclingActivityCard({
               Norm Power
             </span>
             <span className="font-medium text-slate-800 px-2 py-0.5 bg-orange-100 rounded-md w-fit">
-              {Math.round(activityData.normalized_power)} W
+              {Math.round(workout.normalizedPower)} W
             </span>
           </div>
 
@@ -103,7 +90,7 @@ export function CyclingActivityCard({
               Avg HR
             </span>
             <span className="font-medium text-slate-800 px-2 py-0.5 bg-red-100 rounded-md w-fit">
-              {Math.round(activityData.average_heartrate)} bpm
+              {Math.round(workout.averageHeartRate)} bpm
             </span>
           </div>
 
@@ -122,7 +109,7 @@ export function CyclingActivityCard({
           className="w-full"
           onClick={(e) => {
             e.stopPropagation()
-            router.push(activitySearchParam + "?" + params.toString())
+            router.push(`/workout/${workout.id}`)
           }}
         >
           View Details
@@ -168,7 +155,7 @@ export function CyclingActivityCard({
 
             <div className="w-full px-6 pb-6 mt-4">
               <hr className="mb-4 text-slate-200" />
-              <ZoneHistogramPieChart activityId={activityData.id} />
+              <ZoneHistogramPieChart activityId={workout.id} />
             </div>
           </Card>
         </div>
