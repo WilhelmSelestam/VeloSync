@@ -63,7 +63,7 @@ export function CyclingActivityCard({ workout }: CyclingActivityCardProps) {
               Time
             </span>
             <span className="font-medium text-slate-800">
-              {formatDuration(workout.durationMinutes * 60)}
+              {formatDuration(workout.duration)}
             </span>
           </div>
 

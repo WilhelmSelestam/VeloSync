@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition, useRef } from "react"
 import { User } from "@/src/lib/db/schema/users"
 import { updateUserProfile } from "@/src/features/users/actions"
+import { connectIntegration } from "@/src/features/actions/integrations"
 import {
   Card,
   CardContent,
@@ -183,54 +184,134 @@ export default function Profile({ user }: ProfileProps) {
   }
 
   return (
-    <Card className="max-w-4xl mx-auto mt-8">
-      <CardHeader>
-        <CardTitle>Profile Details</CardTitle>
-        <CardDescription>Update your training configurations.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="mb-6 space-y-2">
-          <p>
-            <strong>Name:</strong> {user.full_name}
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:divide-x-2">
-            <div className="md:pr-6">
-              <ZoneSettings
-                baseLabel="Cycling FTP (W)"
-                baseId="cycling_ftp"
-                basePlaceholder="e.g. 250"
-                baseValue={cyclingFtp}
-                onBaseChange={setCyclingFtp}
-                zonesLabel="Power Zones (% of FTP)"
-                zonesPct={powerZonesPct}
-                onZonePctChange={handlePowerZonePctChange}
-                unit="W"
-              />
-            </div>
-
-            <div className="md:pl-6 pt-6 md:pt-0">
-              <ZoneSettings
-                baseLabel="Threshold Heart Rate (BPM)"
-                baseId="threashold_heartrate"
-                basePlaceholder="e.g. 170"
-                baseValue={threasholdHeartrate}
-                onBaseChange={setThreasholdHeartrate}
-                zonesLabel="Heart Rate Zones (% of LTHR)"
-                zonesPct={hrZonesPct}
-                onZonePctChange={handleHrZonePctChange}
-                unit="BPM"
-              />
-            </div>
+    <div className="flex flex-col gap-8 mb-8">
+      <Card className="max-w-4xl mx-auto mt-8 w-full">
+        <CardHeader>
+          <CardTitle>Profile Details</CardTitle>
+          <CardDescription>
+            Update your training configurations.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="mb-6 space-y-2">
+            <p>
+              <strong>Name:</strong> {user.full_name}
+            </p>
           </div>
 
-          <Button type="submit" disabled={isLoading} className="mt-4">
-            {isLoading ? "Saving..." : "Save Settings"}
-          </Button>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:divide-x-2">
+              <div className="md:pr-6">
+                <ZoneSettings
+                  baseLabel="Cycling FTP (W)"
+                  baseId="cycling_ftp"
+                  basePlaceholder="e.g. 250"
+                  baseValue={cyclingFtp}
+                  onBaseChange={setCyclingFtp}
+                  zonesLabel="Power Zones (% of FTP)"
+                  zonesPct={powerZonesPct}
+                  onZonePctChange={handlePowerZonePctChange}
+                  unit="W"
+                />
+              </div>
 
-          {message && <p className="text-sm mt-4 text-primary">{message}</p>}
+              <div className="md:pl-6 pt-6 md:pt-0">
+                <ZoneSettings
+                  baseLabel="Threshold Heart Rate (BPM)"
+                  baseId="threashold_heartrate"
+                  basePlaceholder="e.g. 170"
+                  baseValue={threasholdHeartrate}
+                  onBaseChange={setThreasholdHeartrate}
+                  zonesLabel="Heart Rate Zones (% of LTHR)"
+                  zonesPct={hrZonesPct}
+                  onZonePctChange={handleHrZonePctChange}
+                  unit="BPM"
+                />
+              </div>
+            </div>
+
+            <Button type="submit" disabled={isLoading} className="mt-4">
+              {isLoading ? "Saving..." : "Save Settings"}
+            </Button>
+
+            {message && <p className="text-sm mt-4 text-primary">{message}</p>}
+          </form>
+        </CardContent>
+      </Card>
+
+      <IntegrationsCard />
+    </div>
+  )
+}
+
+function IntegrationsCard() {
+  const [isPending, startTransition] = useTransition()
+  const [success, setSuccess] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const handleAction = (formData: FormData) => {
+    const athleteId = formData.get("athleteId") as string
+    const apiKey = formData.get("apiKey") as string
+
+    if (!athleteId || !apiKey) return
+
+    // Optimistic update
+    setSuccess(true)
+    formRef.current?.reset()
+
+    startTransition(async () => {
+      try {
+        await connectIntegration("intervals.icu", athleteId, apiKey)
+      } catch (err) {
+        console.error("Failed to connect integration", err)
+        setSuccess(false)
+      }
+    })
+  }
+
+  return (
+    <Card className="max-w-4xl mx-auto w-full">
+      <CardHeader>
+        <CardTitle>Integrations</CardTitle>
+        <CardDescription>
+          Connect to external services to sync your data.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          action={handleAction}
+          ref={formRef}
+          className="space-y-4 max-w-md"
+        >
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="athleteId">Intervals.icu Athlete ID</Label>
+            <Input
+              id="athleteId"
+              name="athleteId"
+              placeholder="e.g. i123456"
+              disabled={isPending}
+              required
+            />
+          </div>
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="apiKey">Intervals.icu API Key</Label>
+            <Input
+              id="apiKey"
+              name="apiKey"
+              type="password"
+              placeholder="Enter your API key"
+              disabled={isPending}
+              required
+            />
+          </div>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? "Connecting..." : "Connect"}
+          </Button>
+          {success && (
+            <p className="text-sm text-green-600 mt-2 font-medium">
+              Connected!
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>

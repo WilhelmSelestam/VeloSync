@@ -1,4 +1,4 @@
-import { Activity } from "@/src/lib/db/schema/activities"
+import { Workout } from "../types/workout"
 
 export type ActivityWeekStats = {
   startDate: string
@@ -19,7 +19,7 @@ export function formatDuration(seconds: number) {
 
 export function calculateWeekStats(
   weekKey: string,
-  activities: Activity[],
+  workouts: Workout[],
 ): ActivityWeekStats {
   const startDateObj = new Date(weekKey)
   const startDate = new Intl.DateTimeFormat("en-US", {
@@ -42,17 +42,16 @@ export function calculateWeekStats(
   let totalIntensityPower = 0
   let totalActivitiesWithPower = 0
 
-  activities.forEach((activity) => {
-    totalDuration += activity.moving_time || 0
-    totalDistance += activity.distance || 0
+  workouts.forEach((workout) => {
+    if (workout.status === "completed") {
+      totalDuration += workout.duration || 0
 
-    if (activity.average_heartrate) {
-      totalIntensityHr += activity.average_heartrate
-      totalActivitiesWithHr++
-    }
-    if (activity.average_power) {
-      totalIntensityPower += activity.average_power
-      totalActivitiesWithPower++
+      if (workout.type === "cycling") {
+        if (workout.averagePower) {
+          totalIntensityPower += workout.averagePower
+          totalActivitiesWithPower++
+        }
+      }
     }
   })
 
@@ -74,28 +73,28 @@ export function calculateWeekStats(
   }
 }
 
-export function groupActivitiesByWeek(activities: Activity[]) {
-  const groupedActivities: Record<string, Activity[]> = {}
+export function groupActivitiesByWeek(workouts: Workout[]) {
+  const groupedData: Record<string, { workouts: Workout[] }> = {}
 
-  activities.forEach((activity) => {
-    const date = new Date(activity.start_date_local || new Date())
-
+  const getWeekKey = (date: Date) => {
     const day = date.getDay()
     const diff = date.getDate() - day + (day === 0 ? -6 : 1)
-    const monday = new Date(date.setDate(diff))
+    const monday = new Date(new Date(date).setDate(diff))
     monday.setHours(0, 0, 0, 0)
+    return monday.toISOString()
+  }
 
-    const weekKey = monday.toISOString()
-
-    if (!groupedActivities[weekKey]) {
-      groupedActivities[weekKey] = []
+  workouts.forEach((workout) => {
+    const weekKey = getWeekKey(workout.date)
+    if (!groupedData[weekKey]) {
+      groupedData[weekKey] = { workouts: [] }
     }
-    groupedActivities[weekKey].push(activity)
+    groupedData[weekKey].workouts.push(workout)
   })
 
-  const sortedWeeks = Object.keys(groupedActivities).sort(
+  const sortedWeeks = Object.keys(groupedData).sort(
     (a, b) => new Date(b).getTime() - new Date(a).getTime(),
   )
 
-  return { groupedActivities, sortedWeeks }
+  return { groupedData, sortedWeeks }
 }

@@ -16,35 +16,62 @@ import {
 import {
   IntervalsActivityResponseSchema,
   IntervalsPlannedWorkoutResponseSchema,
-} from "@/src/features/types"
+} from "@/src/features/types/intervals"
 import {
   ActivityStream,
   InsertActivityStream,
+  activityStreams,
 } from "@/src/lib/db/schema/activityStreams"
-import { activityStreams } from "@/src/lib/db/schema/activityStreams"
+import { getCurrentUser } from "@/src/features/auth/functions"
+import {
+  userIntegrations,
+  decryptedSecrets,
+} from "@/src/lib/db/schema/userIntegrations"
+import { after } from "next/server"
+import { UUID } from "crypto"
 
-const ATHLETE_ID = process.env.INTERVALS_ATHLETE_ID
-const API_KEY = process.env.INTERVALS_API_KEY
 const BASE_URL = "https://intervals.icu/api/v1"
-const authHeader = `Basic ${Buffer.from(`API_KEY:${API_KEY}`).toString("base64")}`
+const CACHE_TTL_MS = 10 * 60 * 60 * 1000 // 10 Hours
 
-const CACHE_TTL_MS = 60 * 60 * 1000 // 1 Hour
-// const CACHE_TTL_MS = 60
+async function getIntervalsAuth() {
+  const user = await getCurrentUser()
+  if (!user) throw new Error("Unauthorized")
 
-export async function getPlannedWorkouts(): Promise<PlannedWorkout[]> {
-  const [state] = await db
-    .select()
-    .from(syncState)
-    .where(eq(syncState.id, "intervals_planned_workouts_sync"))
+  const [integration] = await db
+    .select({
+      athleteId: userIntegrations.external_user_id,
+      apiKey: decryptedSecrets.decrypted_secret,
+    })
+    .from(userIntegrations)
+    .innerJoin(
+      decryptedSecrets,
+      eq(userIntegrations.encrypted_api_key_id, decryptedSecrets.id),
+    )
+    .where(
+      and(
+        eq(userIntegrations.user_id, user.id),
+        eq(userIntegrations.provider_name, "intervals.icu"),
+      ),
+    )
 
-  const isStale =
-    !state ||
-    Date.now() - new Date(state.last_synced_at).getTime() > CACHE_TTL_MS
+  if (!integration)
+    throw new Error("Intervals.icu integration not found via user_integrations")
 
-  if (!isStale) {
-    return await db.select().from(plannedWorkouts)
+  const authHeader =
+    "Basic " + Buffer.from("API_KEY:" + integration.apiKey).toString("base64")
+
+  return {
+    athleteId: integration.athleteId,
+    authHeader,
+    userId: user.id,
   }
+}
 
+async function fetchAndStorePlannedWorkouts(auth: {
+  userId: string
+  athleteId: string
+  authHeader: string
+}) {
   const today = new Date()
   const oldest = new Date(today)
   oldest.setDate(today.getDate() - 1)
@@ -57,64 +84,91 @@ export async function getPlannedWorkouts(): Promise<PlannedWorkout[]> {
     newest: formatDate(newest),
   })
 
-  const res = await fetch(
-    `${BASE_URL}/athlete/${ATHLETE_ID}/events?${params.toString()}`,
-    {
-      headers: { Authorization: authHeader },
-      cache: "no-store",
-    },
-  )
+  try {
+    const res = await fetch(
+      BASE_URL + "/athlete/" + auth.athleteId + "/events?" + params.toString(),
+      {
+        headers: { Authorization: auth.authHeader },
+        cache: "no-store",
+      },
+    )
 
-  if (!res.ok) throw new Error(`External API failed: ${res.statusText}`)
+    if (!res.ok) throw new Error("External API failed: " + res.statusText)
 
-  const rawData = await res.json()
-  const validatedRawData = IntervalsPlannedWorkoutResponseSchema.parse(rawData)
-  const slimActivities = validatedRawData.map(mapToPlannedWorkoutData)
+    const rawData = await res.json()
+    const validatedRawData =
+      IntervalsPlannedWorkoutResponseSchema.parse(rawData)
+    const slimActivities = validatedRawData.map((activity) =>
+      mapToPlannedWorkoutData(activity, auth.userId),
+    )
 
-  // console.log(rawData)
+    if (validatedRawData.length > 0) {
+      const savedWorkouts = await db
+        .insert(plannedWorkouts)
+        .values(slimActivities)
+        .onConflictDoUpdate({
+          target: plannedWorkouts.provider_activity_id,
+          set: {
+            start_date_local: sql`excluded.start_date_local`,
+          },
+        })
+        .returning()
 
-  if (validatedRawData.length > 0) {
-    const savedWorkouts = await db
-      .insert(plannedWorkouts)
-      .values(slimActivities)
-      .onConflictDoUpdate({
-        target: plannedWorkouts.provider_activity_id,
-        set: {
-          start_date_local: sql`excluded.start_date_local`,
-        },
-      })
-      .returning()
+      await db
+        .insert(syncState)
+        .values({
+          id: "intervals_planned_workouts_sync_" + auth.athleteId,
+          user_id: auth.userId as UUID,
+          last_synced_at: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: syncState.id,
+          set: { last_synced_at: new Date() },
+        })
 
-    await db
-      .insert(syncState)
-      .values({
-        id: "intervals_planned_workouts_sync",
-        last_synced_at: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: syncState.id,
-        set: { last_synced_at: new Date() },
-      })
-
-    return savedWorkouts
+      return savedWorkouts
+    }
+  } catch (error) {
+    console.error("Failed to background sync planned workouts:", error)
   }
   return []
 }
 
-export async function getRecentActivities(): Promise<Activity[]> {
+export async function getPlannedWorkouts(): Promise<PlannedWorkout[]> {
+  const auth = await getIntervalsAuth()
+  const syncId = "intervals_planned_workouts_sync_" + auth.athleteId
+
   const [state] = await db
     .select()
     .from(syncState)
-    .where(eq(syncState.id, "intervals_sync"))
+    .where(eq(syncState.id, syncId))
 
   const isStale =
     !state ||
     Date.now() - new Date(state.last_synced_at).getTime() > CACHE_TTL_MS
 
-  if (!isStale) {
-    return await db.select().from(activities) //.limit(30)
+  const cachedData = await db.select().from(plannedWorkouts)
+
+  if (isStale) {
+    if (cachedData.length > 0) {
+      after(() => {
+        fetchAndStorePlannedWorkouts(auth)
+      })
+      return cachedData
+    } else {
+      const newData = await fetchAndStorePlannedWorkouts(auth)
+      return newData.length > 0 ? newData : cachedData
+    }
   }
 
+  return cachedData
+}
+
+async function fetchAndStoreRecentActivities(auth: {
+  userId: string
+  athleteId: string
+  authHeader: string
+}) {
   const today = new Date()
   const oldest = new Date(today)
   oldest.setDate(today.getDate() - 30)
@@ -125,52 +179,92 @@ export async function getRecentActivities(): Promise<Activity[]> {
     newest: formatDate(today),
   })
 
-  const res = await fetch(
-    `${BASE_URL}/athlete/${ATHLETE_ID}/activities?${params.toString()}`,
-    {
-      headers: { Authorization: authHeader },
-      cache: "no-store",
-    },
-  )
+  try {
+    const res = await fetch(
+      BASE_URL +
+        "/athlete/" +
+        auth.athleteId +
+        "/activities?" +
+        params.toString(),
+      {
+        headers: { Authorization: auth.authHeader },
+        cache: "no-store",
+      },
+    )
 
-  if (!res.ok) throw new Error(`External API failed: ${res.statusText}`)
+    if (!res.ok) throw new Error("External API failed: " + res.statusText)
 
-  const rawData = await res.json()
+    const rawData = await res.json()
+    const validatedRawData = IntervalsActivityResponseSchema.parse(rawData)
+    const slimActivities = validatedRawData.map((activity) =>
+      mapToActivityData(activity, auth.userId),
+    )
 
-  // console.log(rawData)
+    if (slimActivities.length > 0) {
+      const savedActivities = await db
+        .insert(activities)
+        .values(slimActivities)
+        .onConflictDoUpdate({
+          target: activities.provider_activity_id,
+          set: {
+            name: sql`excluded.name`,
+            start_date_local: sql`excluded.start_date_local`,
+            description: sql`excluded.description`,
+            average_power: sql`excluded.average_power`,
+            normalized_power: sql`excluded.normalized_power`,
+            average_heartrate: sql`excluded.average_heartrate`,
+          },
+        })
+        .returning()
 
-  const validatedRawData = IntervalsActivityResponseSchema.parse(rawData)
+      await db
+        .insert(syncState)
+        .values({
+          id: "intervals_sync_" + auth.athleteId,
+          user_id: auth.userId as UUID,
+          last_synced_at: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: syncState.id,
+          set: { last_synced_at: new Date() },
+        })
 
-  const slimActivities = validatedRawData.map(mapToActivityData)
-
-  if (slimActivities.length > 0) {
-    const savedActivities = await db
-      .insert(activities)
-      .values(slimActivities)
-      .onConflictDoUpdate({
-        target: activities.provider_activity_id,
-        set: {
-          name: sql`excluded.name`,
-          start_date_local: sql`excluded.start_date_local`,
-          description: sql`excluded.description`,
-          average_power: sql`excluded.average_power`,
-          normalized_power: sql`excluded.normalized_power`,
-          average_heartrate: sql`excluded.average_heartrate`,
-        },
-      })
-      .returning()
-
-    await db
-      .insert(syncState)
-      .values({ id: "intervals_sync", last_synced_at: new Date() })
-      .onConflictDoUpdate({
-        target: syncState.id,
-        set: { last_synced_at: new Date() },
-      })
-
-    return savedActivities
+      return savedActivities
+    }
+  } catch (error) {
+    console.error("Failed to background sync recent activities:", error)
   }
   return []
+}
+
+export async function getRecentActivities(): Promise<Activity[]> {
+  const auth = await getIntervalsAuth()
+  const syncId = "intervals_sync_" + auth.athleteId
+
+  const [state] = await db
+    .select()
+    .from(syncState)
+    .where(eq(syncState.id, syncId))
+
+  const isStale =
+    !state ||
+    Date.now() - new Date(state.last_synced_at).getTime() > CACHE_TTL_MS
+
+  const cachedData = await db.select().from(activities)
+
+  if (isStale) {
+    if (cachedData.length > 0) {
+      after(() => {
+        fetchAndStoreRecentActivities(auth)
+      })
+      return cachedData
+    } else {
+      const newData = await fetchAndStoreRecentActivities(auth)
+      return newData.length > 0 ? newData : cachedData
+    }
+  }
+
+  return cachedData
 }
 
 export async function getActivity(activityId: string): Promise<Activity> {
@@ -178,6 +272,22 @@ export async function getActivity(activityId: string): Promise<Activity> {
     .select()
     .from(activities)
     .where(eq(activities.id, activityId))
+  return activity
+}
+
+export async function getPlannedWorkout(
+  activityId: string,
+  userId: string,
+): Promise<PlannedWorkout> {
+  const [activity] = await db
+    .select()
+    .from(plannedWorkouts)
+    .where(
+      and(
+        eq(plannedWorkouts.id, activityId),
+        eq(plannedWorkouts.user_id, userId),
+      ),
+    )
   return activity
 }
 
@@ -202,21 +312,23 @@ export async function getActivityStreams(
     throw new Error("Activity not found in database. Cannot fetch streams.")
   }
 
+  const auth = await getIntervalsAuth()
+
   const res = await fetch(
-    `${BASE_URL}/activity/${activity.externalId}/streams`,
+    BASE_URL + "/activity/" + activity.externalId + "/streams",
     {
-      headers: { Authorization: authHeader },
+      headers: { Authorization: auth.authHeader },
     },
   )
 
   if (!res.ok) throw new Error("Failed to fetch streams from Intervals.icu")
 
-  const rawStreams: any[] = await res.json()
+  const rawStreams: { type: string; data: unknown }[] = await res.json()
 
   const streamsToInsert: InsertActivityStream[] = rawStreams.map((stream) => ({
     activity_id: internalActivityId,
     type: stream.type,
-    data: stream.data,
+    data: stream.data as number[],
   }))
 
   const savedStreams = await db
