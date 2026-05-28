@@ -1,7 +1,7 @@
 [project]
-name = "workoutclustering-service"
+name = "backend-service"
 version = "0.1.0"
-description = "Add your description here"
+description = "A backend service"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -9,5 +9,6 @@ dependencies = [
     "numpy>=2.4.4",
     "scikit-learn>=1.8.0",
     "scipy>=1.17.1",
+    "supabase>=2.30.0",
     "uvicorn>=0.46.0",
 ]
