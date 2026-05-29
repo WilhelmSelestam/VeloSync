@@ -33,7 +33,7 @@ import { UUID } from "crypto"
 const BASE_URL = "https://intervals.icu/api/v1"
 const CACHE_TTL_MS = 10 * 60 * 60 * 1000 // 10 Hours
 
-async function getIntervalsAuth() {
+export async function getIntervalsAuth() {
   const user = await getCurrentUser()
   if (!user) throw new Error("Unauthorized")
 

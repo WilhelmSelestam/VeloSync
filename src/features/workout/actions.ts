@@ -4,6 +4,12 @@ import { db } from "@/src/lib/db"
 import { activities, plannedWorkouts } from "@/src/lib/db/schema/activities"
 import { eq } from "drizzle-orm"
 import { Workout } from "../types/workout"
+import {
+  IntervalsMapData,
+  IntervalsMapDataResponseSchema,
+  IntervalsMapDataSchema,
+} from "../types/intervals"
+import { getIntervalsAuth } from "../dashboard/actions"
 
 export async function getWorkout(id: string): Promise<Workout | null> {
   const [activity] = await db
@@ -84,4 +90,30 @@ export async function getWorkout(id: string): Promise<Workout | null> {
   }
 
   return null
+}
+
+const BASE_URL = "https://intervals.icu/api/v1"
+
+export async function getActivityMapData(
+  activityId: string,
+): Promise<IntervalsMapData> {
+  const auth = await getIntervalsAuth()
+
+  const res = await fetch(
+    BASE_URL + "/activity/" + activityId + "/map?weather=true",
+    {
+      headers: { Authorization: auth.authHeader },
+      cache: "no-store",
+    },
+  )
+
+  if (!res.ok) throw new Error("External API failed: " + res.statusText)
+
+  const rawData = await res.json()
+  const validatedRawData = IntervalsMapDataSchema.parse(rawData)
+  // const slimMapData = validatedRawData.map((activity) =>
+  //   mapToMapData(activity, auth.userId),
+  // )
+  console.log(validatedRawData)
+  return validatedRawData
 }

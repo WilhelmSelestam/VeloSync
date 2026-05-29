@@ -338,3 +338,58 @@ export const IntervalsPlannedWorkoutResponseSchema = z.array(
 export type IntervalsPlannedWorkout = z.infer<
   typeof IntervalsPlannedWorkoutSchema
 >
+
+export const IntervalsMapDataSchema = z.object({
+  bounds: z.array(z.array(z.number()).nullable()).nullable(),
+  latlngs: z.array(z.array(z.number()).nullable()).nullable(),
+  route: z
+    .object({
+      athlete_id: z.string(),
+      route_id: z.number().int(),
+      name: z.string(),
+      description: z.string().nullish(),
+      latlngs: z.number().array().array(),
+    })
+    .nullish(),
+  weather: z
+    .object({
+      points: z.array(
+        z.object({
+          latitude: z.number(),
+          longitude: z.number(),
+          times: z.array(
+            z.object({
+              start_secs: z.number().int(),
+              end_secs: z.number().int(),
+              index: z.number().int(),
+              temp: z.number(),
+              feels_like: z.number(),
+              humidity: z.number().int(),
+              wind_speed: z.number(),
+              wind_deg: z.number().int(),
+              wind_gust: z.number(),
+              rain: z.number(),
+              showers: z.number(),
+              snow: z.number(),
+              clouds: z.number().int(),
+              pressure: z.number(),
+              weather_code: z.number().int(),
+            }),
+          ),
+        }),
+      ),
+      closest_points: z.array(
+        z.object({
+          start_secs: z.number().int(),
+          p1_index: z.number().int(),
+          p2_index: z.number().int(),
+          p3_index: z.number().int().nullish(), // Added p3_index
+        }),
+      ),
+    })
+    .nullish(),
+})
+
+export const IntervalsMapDataResponseSchema = z.array(IntervalsMapDataSchema)
+
+export type IntervalsMapData = z.infer<typeof IntervalsMapDataSchema>
