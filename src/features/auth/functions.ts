@@ -2,8 +2,9 @@ import { db } from "@/src/lib/db"
 import { usersTable } from "@/src/lib/db/schema/users"
 import { createClient } from "@/src/lib/supabase/server"
 import { eq } from "drizzle-orm"
+import { cache } from "react"
 
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async () => {
   const supabase = await createClient()
   const {
     data: { user },
@@ -15,9 +16,9 @@ export async function getCurrentUser() {
   }
 
   return user
-}
+})
 
-export async function getCurrentUserInfo() {
+export const getCurrentUserInfo = cache(async () => {
   const user = await getCurrentUser()
 
   if (!user) {
@@ -30,4 +31,4 @@ export async function getCurrentUserInfo() {
     .where(eq(usersTable.id, user.id))
 
   return userInfo
-}
+})

@@ -23,8 +23,6 @@ const globalForDb = globalThis as unknown as {
 const client =
   globalForDb.postgresClient ?? postgres(connectionString, { prepare: false })
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.postgresClient = client
-}
+globalForDb.postgresClient = client
 
 export const db = drizzle({ client, schema })
