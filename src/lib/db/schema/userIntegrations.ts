@@ -7,6 +7,7 @@ import {
   unique,
   pgView,
   pgPolicy,
+  integer,
 } from "drizzle-orm/pg-core"
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod"
 import { usersTable } from "./users"
@@ -48,6 +49,8 @@ export const userIntegrations = pgTable(
     provider_name: text().notNull(),
     encrypted_api_key_id: uuid().notNull(),
     created_at: timestamp().defaultNow().notNull(),
+    refresh_token: text(),
+    expires_at: integer(),
   },
   (t) => [
     unique("user_provider_unique").on(t.user_id, t.provider_name),

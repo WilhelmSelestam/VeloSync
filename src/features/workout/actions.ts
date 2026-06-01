@@ -114,6 +114,5 @@ export async function getActivityMapData(
   // const slimMapData = validatedRawData.map((activity) =>
   //   mapToMapData(activity, auth.userId),
   // )
-  console.log(validatedRawData)
   return validatedRawData
 }

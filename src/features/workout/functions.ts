@@ -17,7 +17,8 @@ export function downsampleStreams(
 
   const result: DataPoint[] = []
 
-  let currentBucketStart = rawTime[0] ?? 0
+  const firstValidTime = rawTime.find((t) => t !== null && t !== undefined)
+  let currentBucketStart = firstValidTime ?? 0
   let currentSum = 0
   let currentCount = 0
 
@@ -35,10 +36,9 @@ export function downsampleStreams(
         })
       }
 
-      currentBucketStart = currentBucketStart + bucketSizeSeconds
-      while (t >= currentBucketStart + bucketSizeSeconds) {
-        currentBucketStart += bucketSizeSeconds
-      }
+      const timeDiff = t - currentBucketStart
+      const skipBuckets = Math.floor(timeDiff / bucketSizeSeconds)
+      currentBucketStart += skipBuckets * bucketSizeSeconds
 
       currentSum = v
       currentCount = 1

@@ -2,8 +2,20 @@
 
 import { db } from "@/src/lib/db"
 import { userIntegrations } from "@/src/lib/db/schema/userIntegrations"
-import { sql } from "drizzle-orm"
+import { sql, eq } from "drizzle-orm"
 import { getCurrentUser } from "@/src/features/auth/functions"
+
+export async function getUserConnectedIntegrations() {
+  const user = await getCurrentUser()
+  if (!user) return []
+
+  const integrations = await db
+    .select({ provider_name: userIntegrations.provider_name })
+    .from(userIntegrations)
+    .where(eq(userIntegrations.user_id, user.id))
+
+  return integrations.map((i) => i.provider_name)
+}
 
 export async function connectIntegration(
   providerName: string,
