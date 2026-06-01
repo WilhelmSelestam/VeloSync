@@ -135,7 +135,18 @@ async function fetchAndStorePlannedWorkouts(auth: {
 }
 
 export async function getPlannedWorkouts(): Promise<PlannedWorkout[]> {
-  const auth = await getIntervalsAuth()
+  let auth
+  try {
+    auth = await getIntervalsAuth()
+  } catch (error) {
+    const user = await getCurrentUser()
+    if (!user) return []
+    return await db
+      .select()
+      .from(plannedWorkouts)
+      .where(eq(plannedWorkouts.user_id, user.id))
+  }
+
   const syncId = "intervals_planned_workouts_sync_" + auth.athleteId
 
   const [state] = await db
@@ -147,7 +158,10 @@ export async function getPlannedWorkouts(): Promise<PlannedWorkout[]> {
     !state ||
     Date.now() - new Date(state.last_synced_at).getTime() > CACHE_TTL_MS
 
-  const cachedData = await db.select().from(plannedWorkouts)
+  const cachedData = await db
+    .select()
+    .from(plannedWorkouts)
+    .where(eq(plannedWorkouts.user_id, auth.userId))
 
   if (isStale) {
     if (cachedData.length > 0) {
@@ -238,7 +252,18 @@ async function fetchAndStoreRecentActivities(auth: {
 }
 
 export async function getRecentActivities(): Promise<Activity[]> {
-  const auth = await getIntervalsAuth()
+  let auth
+  try {
+    auth = await getIntervalsAuth()
+  } catch (error) {
+    const user = await getCurrentUser()
+    if (!user) return []
+    return await db
+      .select()
+      .from(activities)
+      .where(eq(activities.user_id, user.id))
+  }
+
   const syncId = "intervals_sync_" + auth.athleteId
 
   const [state] = await db
@@ -250,7 +275,10 @@ export async function getRecentActivities(): Promise<Activity[]> {
     !state ||
     Date.now() - new Date(state.last_synced_at).getTime() > CACHE_TTL_MS
 
-  const cachedData = await db.select().from(activities)
+  const cachedData = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.user_id, auth.userId))
 
   if (isStale) {
     if (cachedData.length > 0) {
