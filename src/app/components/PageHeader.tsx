@@ -32,6 +32,9 @@ export async function PageHeader({ user }: PageHeaderProps) {
         <Link href="/dashboard" className="text-sm font-medium hover:underline">
           Dashboard
         </Link>
+        <Link href="/events" className="text-sm font-medium hover:underline">
+          Events
+        </Link>
         <SignOutButton />
       </div>
     </header>
