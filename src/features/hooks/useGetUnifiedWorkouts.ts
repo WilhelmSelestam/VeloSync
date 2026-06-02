@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getUnifiedDashboardWorkouts } from "../dashboard/respository"
+import { getUnifiedDashboardWorkouts } from "../dashboard/repository"
 
 export function useGetUnifiedWorkouts() {
   return useQuery({

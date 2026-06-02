@@ -1,6 +1,6 @@
 "use server"
 
-import { SignOutButton } from "@/src/features/auth/components/signout-button"
+import { SignOutButton } from "@/src/features/auth/components/SignOutButton"
 import { User } from "@supabase/supabase-js"
 import Link from "next/link"
 

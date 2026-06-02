@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { useUser } from "@/src/features/auth/hooks/use-user"
+import { useUser } from "@/src/features/auth/hooks/useUser"
 import { z } from "zod"
 
 export const RouteRecommendationSchema = z.object({

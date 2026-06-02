@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { getPlannedWorkouts } from "../dashboard/actions"
 import { useEffect } from "react"
 import { createClient } from "@/src/lib/supabase/client"
-import { useUser } from "../auth/hooks/use-user"
+import { useUser } from "../auth/hooks/useUser"
 
 export function useGetPlannedWorkouts() {
   const queryClient = useQueryClient()

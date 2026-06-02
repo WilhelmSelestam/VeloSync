@@ -1,4 +1,4 @@
-import { GoogleLoginButton } from "@/src/features/auth/components/google-login-button"
+import { GoogleLoginButton } from "@/src/features/auth/components/GoogleLoginButton"
 
 export default function LoginPage() {
   return (

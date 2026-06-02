@@ -1,15 +1,15 @@
 "use client"
 
-import { createContext, useContext } from "react"
+import { createContext } from "react"
 import { User } from "@supabase/supabase-js"
 import { User as UserInfo } from "@/src/lib/db/schema/users"
 
-type UserContextType = {
+export type UserContextType = {
   user: User
   userInfo: UserInfo
 }
 
-const UserContext = createContext<UserContextType | null>(null)
+export const UserContext = createContext<UserContextType | null>(null)
 
 export function UserProvider({
   user,
@@ -25,12 +25,4 @@ export function UserProvider({
       {children}
     </UserContext.Provider>
   )
-}
-
-export function useUser() {
-  const context = useContext(UserContext)
-  if (context === undefined) {
-    throw new Error("useUser must be used within a UserProvider")
-  }
-  return context
 }

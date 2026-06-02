@@ -1,13 +1,13 @@
-"use client";
+"use client"
 
-import { type ChartConfig } from "@/src/components/ui/chart";
-import { useUser } from "../../auth/hooks/use-user";
+import { type ChartConfig } from "@/src/components/ui/chart"
+import { useUser } from "../../auth/hooks/useUser"
 import {
   ZonePieChart,
   ZonePieChartSkeleton,
   ZonePieChartMessage,
-} from "./ZonePieChart";
-import { useGetActivityStreams } from "../../hooks/useGetActivityStreams";
+} from "./ZonePieChart"
+import { useGetActivityStreams } from "../../hooks/useGetActivityStreams"
 
 const chartConfig = {
   minutes: {
@@ -33,18 +33,18 @@ const chartConfig = {
     label: "Zone 5",
     color: "var(--hr_zone_5)",
   },
-} satisfies ChartConfig;
+} satisfies ChartConfig
 
 type HRPieCharProps = {
-  activityId: string;
-};
+  activityId: string
+}
 
 export function HRPieChart({ activityId }: HRPieCharProps) {
-  const user = useUser();
+  const user = useUser()
 
-  const { streams, isLoading, isError } = useGetActivityStreams(activityId);
+  const { streams, isLoading, isError } = useGetActivityStreams(activityId)
 
-  if (isLoading) return <ZonePieChartSkeleton type="HR" />;
+  if (isLoading) return <ZonePieChartSkeleton type="HR" />
   if (isError)
     return (
       <ZonePieChartMessage
@@ -52,16 +52,16 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
         message="Failed to load heart rate data."
         error={true}
       />
-    );
+    )
 
-  const hrStream = streams?.find((s) => s.type === "heartrate");
+  const hrStream = streams?.find((s) => s.type === "heartrate")
   if (!hrStream || !hrStream.data || hrStream.data.length === 0) {
     return (
       <ZonePieChartMessage
         type="HR"
         message="No heart rate data available for this activity."
       />
-    );
+    )
   }
 
   const zones = {
@@ -70,32 +70,32 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
     zone_3: 0,
     zone_4: 0,
     zone_5: 0,
-  };
-  const userHRZones = user?.userInfo.hearrate_zones;
+  }
+  const userHRZones = user?.userInfo.hearrate_zones
   const HRZones =
-    userHRZones && userHRZones.length == 4 ? userHRZones : [120, 140, 160, 180];
+    userHRZones && userHRZones.length == 4 ? userHRZones : [120, 140, 160, 180]
 
   hrStream.data.map((hr) => {
-    if (hr < HRZones[0]) zones["zone_1"]++;
-    else if (hr < HRZones[1]) zones["zone_2"]++;
-    else if (hr < HRZones[2]) zones["zone_3"]++;
-    else if (hr < HRZones[3]) zones["zone_4"]++;
-    else zones["zone_5"]++;
-  });
+    if (hr < HRZones[0]) zones["zone_1"]++
+    else if (hr < HRZones[1]) zones["zone_2"]++
+    else if (hr < HRZones[2]) zones["zone_3"]++
+    else if (hr < HRZones[3]) zones["zone_4"]++
+    else zones["zone_5"]++
+  })
 
   const avgHR = Math.round(
     hrStream.data.reduce((total, curr) => {
-      return (total += curr);
+      return (total += curr)
     }, 0) / hrStream.data.length,
-  );
+  )
 
   const chartData = Object.entries(zones).map(([name, count], index) => ({
     name,
     minutes: Math.round(count / 60),
     fill: `var(--hr_zone_${index + 1}`,
-  }));
+  }))
 
-  console.log(chartData);
+  console.log(chartData)
 
   return (
     <ZonePieChart
@@ -104,5 +104,5 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
       type={"HR"}
       avgStat={avgHR}
     />
-  );
+  )
 }

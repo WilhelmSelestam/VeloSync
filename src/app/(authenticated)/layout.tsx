@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { PageHeader } from "../components/PageHeader"
-import { UserProvider } from "@/src/features/auth/hooks/use-user"
+import { UserProvider } from "@/src/features/auth/context/UserProvider"
 import {
   getCurrentUser,
   getCurrentUserInfo,
