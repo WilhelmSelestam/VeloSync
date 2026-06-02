@@ -2,9 +2,7 @@
 
 import { use } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { getWorkout } from "@/src/features/workout/actions"
-import { WorkoutLayout } from "@/src/features/workout/WorkoutLayout"
-import { WorkoutRenderer } from "@/src/features/workout/WorkoutRenderer"
+import { getWorkout, WorkoutLayout, WorkoutRenderer } from "@/src/features/workout"
 
 export default function WorkoutPage({
   params,

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getCurrentUser } from "@/src/features/auth/functions"
-import { connectStravaAccount } from "@/src/features/integrations/strava-service"
+import { getCurrentUser } from "@/src/features/auth"
+import { connectStravaAccount } from "@/src/features/integrations"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl

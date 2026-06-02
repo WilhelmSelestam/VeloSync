@@ -1,7 +1,7 @@
 "use client"
 
 import { ReactNode } from "react"
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "./types"
 import { Button } from "@/src/components/ui/button"
 import { ArrowLeft, Edit, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"

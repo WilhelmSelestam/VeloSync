@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getPowerStreamForActivity } from "../dashboard/actions"
+import { getPowerStreamForActivity } from "../actions"
 
 export function useGetPowerStream(activityId: string | null) {
   const {

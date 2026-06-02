@@ -1,14 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "@/src/features/workout"
 import {
   RouteRecommendation,
   useGetRecommendedRoutes,
-} from "@/src/features/hooks/useGetRecommendedRoutes"
+} from "../hooks/useGetRecommendedRoutes"
 import { useQuery } from "@tanstack/react-query"
 import { getActivityMapData } from "../actions"
-import WorkoutMap from "@/src/app/components/WorkoutMapClient"
+import WorkoutMap from "@/src/features/workout/components/WorkoutMapClient"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { formatDuration } from "../../dashboard/functions"
 

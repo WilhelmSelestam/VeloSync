@@ -1,6 +1,6 @@
 "use client"
 
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "@/src/features/workout"
 import { formatDuration } from "../../dashboard/functions"
 
 type CompletedRunning = Extract<

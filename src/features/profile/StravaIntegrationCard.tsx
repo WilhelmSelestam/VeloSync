@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { handleStravaIntegration } from "@/src/features/actions/strava"
+import { handleStravaIntegration } from "@/src/features/integrations"
 import {
   Card,
   CardContent,

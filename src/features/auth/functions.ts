@@ -37,7 +37,10 @@ export const getCurrentUserInfo = cache(async () => {
         .values({
           id: user.id,
           email: user.email || "",
-          full_name: user.user_metadata?.full_name || user.user_metadata?.name || "Google User",
+          full_name:
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            "Google User",
         })
         .returning()
       return newUser

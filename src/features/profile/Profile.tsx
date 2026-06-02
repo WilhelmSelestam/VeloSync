@@ -250,4 +250,3 @@ export default function Profile({ user, connectedIntegrations }: ProfileProps) {
     </div>
   )
 }
-

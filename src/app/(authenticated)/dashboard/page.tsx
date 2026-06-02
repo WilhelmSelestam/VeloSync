@@ -5,8 +5,8 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query"
-import { getRecentActivities } from "@/src/features/dashboard/actions"
-import Dashboard from "@/src/features/dashboard/Dashboard"
+import { getRecentActivities } from "@/src/features/integrations"
+import { Dashboard } from "@/src/features/dashboard"
 
 export default async function DashboardPage(props: {
   searchParams: Promise<{ layoutState?: string }>

@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "@/src/features/workout"
 import { useRouter } from "next/navigation"
 
 type CompletedStrength = Extract<

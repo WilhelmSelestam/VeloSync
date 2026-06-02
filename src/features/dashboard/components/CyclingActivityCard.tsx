@@ -5,12 +5,11 @@ import { Button } from "@/src/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "@/src/features/workout"
 import { useRouter } from "next/navigation"
 import { ZoneHistogramPieChart } from "./ZoneHistogramPieChart"
 

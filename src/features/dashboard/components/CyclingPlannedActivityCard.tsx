@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/src/components/ui/card"
 import { PlannedWorkout } from "@/src/lib/db/schema/activities"
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "@/src/features/workout"
 import { useRouter, useSearchParams } from "next/navigation"
 
 type PlannedCycling = Extract<

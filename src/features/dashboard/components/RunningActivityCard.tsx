@@ -10,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { Workout } from "@/src/features/types/workout"
 import {
   Bar,
   BarChart,
@@ -20,7 +19,7 @@ import {
   ResponsiveContainer,
 } from "recharts"
 import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "../actions"
+import { Workout, getActivityStreams } from "@/src/features/workout"
 import { useRouter } from "next/navigation"
 
 type CompletedRunning = Extract<

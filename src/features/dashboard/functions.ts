@@ -1,4 +1,4 @@
-import { Workout } from "../types/workout"
+import { Workout } from "@/src/features/workout"
 
 export type ActivityWeekStats = {
   startDate: string

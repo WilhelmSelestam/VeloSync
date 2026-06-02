@@ -383,7 +383,7 @@ export const IntervalsMapDataSchema = z.object({
           start_secs: z.number().int(),
           p1_index: z.number().int(),
           p2_index: z.number().int(),
-          p3_index: z.number().int().nullish(), // Added p3_index
+          p3_index: z.number().int().nullish(),
         }),
       ),
     })

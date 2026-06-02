@@ -32,7 +32,10 @@ export async function GET(request: Request) {
           await db.insert(usersTable).values({
             id: user.id,
             email: user.email || "",
-            full_name: user.user_metadata?.full_name || user.user_metadata?.name || "Google User",
+            full_name:
+              user.user_metadata?.full_name ||
+              user.user_metadata?.name ||
+              "Google User",
           })
         } catch (dbErr) {
           console.error("Failed to provision OAuth user:", dbErr)

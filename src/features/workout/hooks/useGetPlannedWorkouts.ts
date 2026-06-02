@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { getRecentActivities } from "../dashboard/actions"
+import { getPlannedWorkouts } from "@/src/features/integrations/intervals/actions"
 import { useEffect } from "react"
 import { createClient } from "@/src/lib/supabase/client"
-import { useUser } from "../auth/hooks/useUser"
+import { useUser } from "../../auth/hooks/useUser"
 
-export function useGetRecentActivities() {
+export function useGetPlannedWorkouts() {
   const queryClient = useQueryClient()
   const supabase = createClient()
 
@@ -14,17 +14,17 @@ export function useGetRecentActivities() {
     if (!user?.userInfo.id) return
 
     const channel = supabase
-      .channel("activities_changes")
+      .channel("planned_workouts_changes")
       .on(
         "postgres_changes",
         {
           event: "*",
           schema: "public",
-          table: "activities",
+          table: "planned_workouts",
           filter: `user_id=eq.${user?.userInfo.id}`,
         },
         () => {
-          queryClient.invalidateQueries({ queryKey: ["activities"] })
+          queryClient.invalidateQueries({ queryKey: ["planned_workouts"] })
         },
       )
       .subscribe()
@@ -35,15 +35,19 @@ export function useGetRecentActivities() {
   }, [queryClient])
 
   const {
-    data: activities,
-    isLoading: isLoadingActivities,
-    isError: isActivitiesError,
+    data: plannedWorkouts,
+    isLoading: isLoadingPlannedWorkouts,
+    isError: isPlannedWorkoutsError,
   } = useQuery({
-    queryKey: ["activities"],
-    queryFn: getRecentActivities,
+    queryKey: ["planned_workouts"],
+    queryFn: getPlannedWorkouts,
     refetchOnWindowFocus: true,
     enabled: !!user?.userInfo.id,
   })
 
-  return { activities, isLoadingActivities, isActivitiesError }
+  return {
+    plannedWorkouts,
+    isLoadingPlannedWorkouts,
+    isPlannedWorkoutsError,
+  }
 }

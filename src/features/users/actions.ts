@@ -5,6 +5,7 @@ import { usersTable, insertUserSchema } from "@/src/lib/db/schema/users"
 import { eq } from "drizzle-orm"
 import { getCurrentUser } from "@/src/features/auth/functions"
 import { revalidatePath } from "next/cache"
+import z from "zod"
 
 export async function createUser(formData: FormData) {
   const rawData = {
@@ -15,7 +16,7 @@ export async function createUser(formData: FormData) {
   const parsedData = insertUserSchema.safeParse(rawData)
 
   if (!parsedData.success) {
-    return { error: parsedData.error.flatten() }
+    return { error: z.treeifyError(parsedData.error) }
   }
 
   const newUser = await db

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getHeartRateStreamForActivity } from "../dashboard/actions"
+import { getHeartRateStreamForActivity } from "../actions"
 
 export function useGetHeartRateStream(activityId: string | null) {
   const {

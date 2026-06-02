@@ -1,15 +1,24 @@
 "use server"
 
 import { db } from "@/src/lib/db"
-import { activities, plannedWorkouts } from "@/src/lib/db/schema/activities"
-import { eq } from "drizzle-orm"
-import { Workout } from "../types/workout"
+import {
+  activities,
+  plannedWorkouts,
+  Activity,
+  PlannedWorkout,
+} from "@/src/lib/db/schema/activities"
+import {
+  activityStreams,
+  ActivityStream,
+  InsertActivityStream,
+} from "@/src/lib/db/schema/activityStreams"
+import { eq, and } from "drizzle-orm"
+import { Workout } from "./types"
 import {
   IntervalsMapData,
-  IntervalsMapDataResponseSchema,
   IntervalsMapDataSchema,
-} from "../types/intervals"
-import { getIntervalsAuth } from "../dashboard/actions"
+} from "../integrations/intervals/types"
+import { getIntervalsAuth } from "../integrations/intervals/actions"
 
 export async function getWorkout(id: string): Promise<Workout | null> {
   const [activity] = await db
@@ -111,8 +120,107 @@ export async function getActivityMapData(
 
   const rawData = await res.json()
   const validatedRawData = IntervalsMapDataSchema.parse(rawData)
-  // const slimMapData = validatedRawData.map((activity) =>
-  //   mapToMapData(activity, auth.userId),
-  // )
   return validatedRawData
+}
+
+export async function getActivity(activityId: string): Promise<Activity> {
+  const [activity] = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.id, activityId))
+  return activity
+}
+
+export async function getPlannedWorkout(
+  activityId: string,
+  userId: string,
+): Promise<PlannedWorkout> {
+  const [activity] = await db
+    .select()
+    .from(plannedWorkouts)
+    .where(
+      and(
+        eq(plannedWorkouts.id, activityId),
+        eq(plannedWorkouts.user_id, userId),
+      ),
+    )
+  return activity
+}
+
+export async function getActivityStreams(
+  internalActivityId: string,
+): Promise<ActivityStream[]> {
+  const existingStreams = await db
+    .select()
+    .from(activityStreams)
+    .where(eq(activityStreams.activity_id, internalActivityId))
+
+  if (existingStreams.length > 0) {
+    return existingStreams
+  }
+
+  const [activity] = await db
+    .select({ externalId: activities.provider_activity_id })
+    .from(activities)
+    .where(eq(activities.id, internalActivityId))
+
+  if (!activity) {
+    throw new Error("Activity not found in database. Cannot fetch streams.")
+  }
+
+  const auth = await getIntervalsAuth()
+
+  const res = await fetch(
+    BASE_URL + "/activity/" + activity.externalId + "/streams",
+    {
+      headers: { Authorization: auth.authHeader },
+    },
+  )
+
+  if (!res.ok) throw new Error("Failed to fetch streams from Intervals.icu")
+
+  const rawStreams: { type: string; data: unknown }[] = await res.json()
+
+  const streamsToInsert: InsertActivityStream[] = rawStreams.map((stream) => ({
+    activity_id: internalActivityId,
+    type: stream.type,
+    data: stream.data as number[],
+  }))
+
+  const savedStreams = await db
+    .insert(activityStreams)
+    .values(streamsToInsert)
+    .returning()
+
+  return savedStreams
+}
+
+export async function getPowerStreamForActivity(internalActivityId: string) {
+  const result = await db
+    .select()
+    .from(activityStreams)
+    .where(
+      and(
+        eq(activityStreams.type, "watts"),
+        eq(activityStreams.activity_id, internalActivityId),
+      ),
+    )
+
+  return result.length > 0 ? result[0] : null
+}
+
+export async function getHeartRateStreamForActivity(
+  internalActivityId: string,
+) {
+  const result = await db
+    .select()
+    .from(activityStreams)
+    .where(
+      and(
+        eq(activityStreams.type, "heartrate"),
+        eq(activityStreams.activity_id, internalActivityId),
+      ),
+    )
+
+  return result.length > 0 ? result[0] : null
 }

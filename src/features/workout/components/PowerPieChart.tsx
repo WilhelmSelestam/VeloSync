@@ -2,14 +2,14 @@
 
 import { type ChartConfig } from "@/src/components/ui/chart"
 import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/dashboard/actions"
+import { getActivityStreams } from "@/src/features/workout"
 import { useUser } from "../../auth/hooks/useUser"
 import {
   ZonePieChart,
   ZonePieChartSkeleton,
   ZonePieChartMessage,
 } from "./ZonePieChart"
-import { useGetPowerStream } from "../../hooks/useGetPowerStream"
+import { useGetPowerStream } from "../hooks/useGetPowerStream"
 
 const chartConfig = {
   minutes: {

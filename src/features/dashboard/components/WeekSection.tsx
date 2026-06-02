@@ -1,6 +1,6 @@
 "use client"
 
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "@/src/features/workout"
 import { CyclingActivityCard } from "./CyclingActivityCard"
 import { CyclingPlannedActivityCard } from "./CyclingPlannedActivityCard"
 import { WeightTrainingActivityCard } from "./WeightTrainingActivityCard"

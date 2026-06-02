@@ -1,6 +1,6 @@
 "use client"
 
-import { Workout } from "@/src/features/types/workout"
+import { Workout } from "./types"
 import { CompletedCyclingView } from "./views/CompletedCyclingView"
 import { PlannedCyclingView } from "./views/PlannedCyclingView"
 import { CompletedRunningView } from "./views/CompletedRunningView"

@@ -1,8 +1,8 @@
 "use server"
 
-import { getCurrentUserInfo } from "@/src/features/auth/functions"
-import { getUserConnectedIntegrations } from "@/src/features/actions/integrations"
-import Profile from "@/src/features/profile/Profile"
+import { getCurrentUserInfo } from "@/src/features/auth"
+import { getUserConnectedIntegrations } from "@/src/features/integrations"
+import { Profile } from "@/src/features/profile"
 import ClubEvents from "@/src/features/events/Events"
 
 export default async function EventsPage() {

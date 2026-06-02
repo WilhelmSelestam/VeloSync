@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "../dashboard/actions"
+import { getActivityStreams } from "../actions"
 
 export function useGetActivityStreams(activityId: string | null) {
   const {

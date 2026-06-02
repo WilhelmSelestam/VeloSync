@@ -5,7 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { groupActivitiesByWeek, calculateWeekStats } from "./functions"
 import { DashboardHeader } from "./components/DashboardHeader"
 import { WeekSection } from "./components/WeekSection"
-import { useGetUnifiedWorkouts } from "../hooks/useGetUnifiedWorkouts"
+import { useGetUnifiedWorkouts } from "./hooks/useGetUnifiedWorkouts"
 
 type DashboardProps = {
   layoutState?: string

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition, useRef } from "react"
-import { connectIntegration } from "@/src/features/actions/integrations"
+import { connectIntegration } from "@/src/features/integrations"
 import {
   Card,
   CardContent,

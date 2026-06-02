@@ -7,7 +7,7 @@ import {
   ZonePieChartSkeleton,
   ZonePieChartMessage,
 } from "./ZonePieChart"
-import { useGetActivityStreams } from "../../hooks/useGetActivityStreams"
+import { useGetActivityStreams } from "../hooks/useGetActivityStreams"
 
 const chartConfig = {
   minutes: {

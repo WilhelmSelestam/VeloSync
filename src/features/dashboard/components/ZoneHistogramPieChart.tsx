@@ -18,7 +18,7 @@ import {
   type ChartConfig,
 } from "@/src/components/ui/chart"
 import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "../actions"
+import { getActivityStreams } from "@/src/features/workout"
 
 const chartConfig = {
   minutes: {
