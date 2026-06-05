@@ -54,12 +54,11 @@ export const userIntegrations = pgTable(
   },
   (t) => [
     unique("user_provider_unique").on(t.user_id, t.provider_name),
-    pgPolicy(`Users can access their own integrations`, {
-      as: "permissive",
+    pgPolicy(`Users have full access to their own integrations`, {
       for: "all",
       to: authenticatedRole,
-      using: sql`(auth.uid() = user_id)`,
-      withCheck: sql`(auth.uid() = user_id)`,
+      using: sql`(auth.uid() = ${t.user_id})`,
+      withCheck: sql`(auth.uid() = ${t.user_id})`,
     }),
   ],
 )

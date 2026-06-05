@@ -1,9 +1,9 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "8c61b33f-313f-4d3b-a26a-f2f3826d16b1",
+  "id": "77d20d23-8f6e-409e-afb1-0ddf75f702da",
   "prevIds": [
-    "cb4af7d0-79f5-44b1-8f6b-9efca9b6824e"
+    "00000000-0000-0000-0000-000000000000"
   ],
   "ddl": [
     {
@@ -11,26 +11,44 @@
       "entityType": "schemas"
     },
     {
-      "isRlsEnabled": false,
+      "isRlsEnabled": true,
       "name": "activities",
       "entityType": "tables",
       "schema": "public"
     },
     {
-      "isRlsEnabled": false,
+      "isRlsEnabled": true,
       "name": "planned_workouts",
       "entityType": "tables",
       "schema": "public"
     },
     {
-      "isRlsEnabled": false,
+      "isRlsEnabled": true,
       "name": "sync_state",
       "entityType": "tables",
       "schema": "public"
     },
     {
-      "isRlsEnabled": false,
+      "isRlsEnabled": true,
       "name": "activity_streams",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "event_attendees",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "events",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "saved_routes",
       "entityType": "tables",
       "schema": "public"
     },
@@ -47,13 +65,7 @@
       "schema": "vault"
     },
     {
-      "isRlsEnabled": false,
-      "name": "notes",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
+      "isRlsEnabled": true,
       "name": "users",
       "entityType": "tables",
       "schema": "public"
@@ -254,6 +266,19 @@
       "table": "activities"
     },
     {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "tss",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "activities"
+    },
+    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -440,6 +465,292 @@
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "event_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "user_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "linked_planned_workout_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "created_by",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "title",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "description",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "start_time",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "meeting_point",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "route_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "target_speed_kph",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "user_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "provider_route_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "description",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "real",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "distance",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "real",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "elevation_gain",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "estimated_moving_time",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "polyline",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "type",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "sub_type",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
@@ -509,6 +820,32 @@
       "generated": null,
       "identity": null,
       "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "refresh_token",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "user_integrations"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "expires_at",
       "entityType": "columns",
       "schema": "public",
       "table": "user_integrations"
@@ -603,71 +940,6 @@
       "entityType": "columns",
       "schema": "vault",
       "table": "secrets"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "notes"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "title",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "notes"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "content",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "notes"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "user_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "notes"
-    },
-    {
-      "type": "timestamp",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "notes"
     },
     {
       "type": "uuid",
@@ -844,19 +1116,19 @@
     {
       "nameExplicit": false,
       "columns": [
-        "user_id"
+        "event_id"
       ],
       "schemaTo": "public",
-      "tableTo": "users",
+      "tableTo": "events",
       "columnsTo": [
         "id"
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "user_integrations_user_id_users_id_fkey",
+      "name": "event_attendees_event_id_events_id_fkey",
       "entityType": "fks",
       "schema": "public",
-      "table": "user_integrations"
+      "table": "event_attendees"
     },
     {
       "nameExplicit": false,
@@ -870,10 +1142,78 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "notes_user_id_users_id_fkey",
+      "name": "event_attendees_user_id_users_id_fkey",
       "entityType": "fks",
       "schema": "public",
-      "table": "notes"
+      "table": "event_attendees"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "created_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "events_created_by_users_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "route_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "saved_routes",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "events_route_id_saved_routes_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "saved_routes_user_id_users_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "user_integrations_user_id_users_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "user_integrations"
     },
     {
       "columns": [
@@ -920,6 +1260,26 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "events_pkey",
+      "schema": "public",
+      "table": "events",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "saved_routes_pkey",
+      "schema": "public",
+      "table": "saved_routes",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "user_integrations_pkey",
       "schema": "public",
       "table": "user_integrations",
@@ -933,16 +1293,6 @@
       "name": "secrets_pkey",
       "schema": "vault",
       "table": "secrets",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "notes_pkey",
-      "schema": "public",
-      "table": "notes",
       "entityType": "pks"
     },
     {
@@ -992,6 +1342,17 @@
     {
       "nameExplicit": false,
       "columns": [
+        "provider_route_id"
+      ],
+      "nullsNotDistinct": false,
+      "name": "saved_routes_provider_route_id_key",
+      "schema": "public",
+      "table": "saved_routes",
+      "entityType": "uniques"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "email"
       ],
       "nullsNotDistinct": false,
@@ -1006,12 +1367,272 @@
       "roles": [
         "authenticated"
       ],
-      "using": "(auth.uid() = user_id)",
-      "withCheck": "(auth.uid() = user_id)",
-      "name": "Users can access their own integrations",
+      "using": "(auth.uid() = \"activities\".\"user_id\")",
+      "withCheck": "(auth.uid() = \"activities\".\"user_id\")",
+      "name": "Users have full access to their own activities",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "activities"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "(auth.uid() = \"planned_workouts\".\"user_id\")",
+      "withCheck": "(auth.uid() = \"planned_workouts\".\"user_id\")",
+      "name": "Users have full access to their own planned workouts",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "planned_workouts"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "(auth.uid() = \"sync_state\".\"user_id\")",
+      "withCheck": "(auth.uid() = \"sync_state\".\"user_id\")",
+      "name": "Users have full access to their own sync state",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "sync_state"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": [
+        "public"
+      ],
+      "using": "EXISTS (SELECT 1 FROM activities WHERE activities.id = \"activity_streams\".\"activity_id\" AND activities.user_id = auth.uid())",
+      "withCheck": null,
+      "name": "Users can view own activity streams",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "activity_streams"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": [
+        "public"
+      ],
+      "using": null,
+      "withCheck": "EXISTS (SELECT 1 FROM activities WHERE activities.id = \"activity_streams\".\"activity_id\" AND activities.user_id = auth.uid())",
+      "name": "Users can insert own activity streams",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "activity_streams"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": [
+        "public"
+      ],
+      "using": "EXISTS (SELECT 1 FROM activities WHERE activities.id = \"activity_streams\".\"activity_id\" AND activities.user_id = auth.uid())",
+      "withCheck": null,
+      "name": "Users can update own activity streams",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "activity_streams"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": [
+        "public"
+      ],
+      "using": "EXISTS (SELECT 1 FROM activities WHERE activities.id = \"activity_streams\".\"activity_id\" AND activities.user_id = auth.uid())",
+      "withCheck": null,
+      "name": "Users can delete own activity streams",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "activity_streams"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": [
+        "public"
+      ],
+      "using": "true",
+      "withCheck": null,
+      "name": "Users can view all event attendees",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": null,
+      "withCheck": "auth.uid() = \"event_attendees\".\"user_id\"",
+      "name": "Users can insert their own event attendence",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "auth.uid() = \"event_attendees\".\"user_id\"",
+      "withCheck": null,
+      "name": "Users can update their own event attendence",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "auth.uid() = \"event_attendees\".\"user_id\"",
+      "withCheck": null,
+      "name": "Users can delete their own event attendence",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "event_attendees"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": [
+        "public"
+      ],
+      "using": "true",
+      "withCheck": null,
+      "name": "Users can view all events",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": null,
+      "withCheck": "auth.uid() = \"events\".\"created_by\"",
+      "name": "Users can insert their own event",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "auth.uid() = \"events\".\"created_by\"",
+      "withCheck": null,
+      "name": "Users can update their own events",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "auth.uid() = \"events\".\"created_by\"",
+      "withCheck": null,
+      "name": "Users can delete their own events",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "events"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "(auth.uid() = \"saved_routes\".\"user_id\")",
+      "withCheck": "(auth.uid() = \"saved_routes\".\"user_id\")",
+      "name": "Users have full access to their own integrations",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "saved_routes"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "(auth.uid() = \"user_integrations\".\"user_id\")",
+      "withCheck": "(auth.uid() = \"user_integrations\".\"user_id\")",
+      "name": "Users have full access to their own integrations",
       "entityType": "policies",
       "schema": "public",
       "table": "user_integrations"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": [
+        "public"
+      ],
+      "using": "true",
+      "withCheck": null,
+      "name": "Users can view all users",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "users"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": null,
+      "withCheck": "auth.uid() = \"users\".\"id\"",
+      "name": "Users can insert their own profile",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "users"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "auth.uid() = \"users\".\"id\"",
+      "withCheck": null,
+      "name": "Users can update their own profile",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "users"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "auth.uid() = \"users\".\"id\"",
+      "withCheck": null,
+      "name": "Users can delete their own profile",
+      "entityType": "policies",
+      "schema": "public",
+      "table": "users"
     }
   ],
   "renames": []
