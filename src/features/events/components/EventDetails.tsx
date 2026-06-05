@@ -1,6 +1,7 @@
 import { Event } from "@/src/lib/db/schema/events"
 import { StravaRoute } from "@/src/lib/db/schema/routes"
 import WorkoutMapClient from "@/src/features/workout/components/WorkoutMapClient"
+import polyline from "@mapbox/polyline"
 import {
   Card,
   CardContent,
@@ -28,7 +29,7 @@ export function EventDetails({ event, route, attendees }: EventDetailsProps) {
   const minutes = Math.floor((durationInSeconds % 3600) / 60)
   const formatDuration = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
 
-  const latlngStream = route?.latlng_stream ? (route.latlng_stream as [number, number][]) : []
+  const latlngStream = route?.polyline ? polyline.decode(route.polyline) : []
 
   return (
     <main className="p-8 max-w-5xl mx-auto flex flex-col gap-8">

@@ -5,7 +5,6 @@ import {
   integer,
   uuid,
   pgPolicy,
-  json,
 } from "drizzle-orm/pg-core"
 import { usersTable } from "./users"
 import { sql } from "drizzle-orm"
@@ -25,7 +24,6 @@ export const StravaRoutes = pgTable(
     elevation_gain: real().notNull(),
     estimated_moving_time: integer(),
     polyline: text(),
-    latlng_stream: json("latlng_stream").$type<[number, number][]>(),
     type: integer(),
     sub_type: integer(),
   },

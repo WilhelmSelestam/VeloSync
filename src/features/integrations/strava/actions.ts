@@ -235,32 +235,6 @@ export async function handleStravaIntegration() {
   }
 }
 
-export async function fetchRouteStream(routeId: string, accessToken: string) {
-  try {
-    const res = await fetch(`${STRAVA_BASE_URL}/routes/${routeId}/streams`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-    })
-
-    if (!res.ok) {
-      console.error(
-        `Failed to fetch stream for route ${routeId}:`,
-        res.statusText,
-      )
-      return null
-    }
-
-    const data: any[] = await res.json()
-    const latlngStream = data.find((stream) => stream.type === "latlng")
-    if (latlngStream && Array.isArray(latlngStream.data)) {
-      return latlngStream.data as [number, number][]
-    }
-  } catch (error) {
-    console.error(`Error fetching stream for route ${routeId}:`, error)
-  }
-  return null
-}
-
 export async function fetchAndStoreStravaRoutes() {
   const auth = await getStravaAuth()
 
@@ -283,24 +257,18 @@ export async function fetchAndStoreStravaRoutes() {
     const rawData = await res.json()
     const validatedRoutes = StravaRoutesResponseSchema.parse(rawData)
 
-    const routesToInsert = await Promise.all(
-      validatedRoutes.map(async (route) => {
-        const stream = await fetchRouteStream(route.id_str, auth.accessToken!)
-        return {
-          user_id: auth.userId as UUID,
-          provider_route_id: route.id_str,
-          name: route.name,
-          description: route.description || null,
-          distance: route.distance,
-          elevation_gain: route.elevation_gain,
-          estimated_moving_time: route.estimated_moving_time || 0,
-          polyline: route.map?.summary_polyline || null,
-          latlng_stream: stream,
-          type: route.type,
-          sub_type: route.sub_type,
-        }
-      }),
-    )
+    const routesToInsert = validatedRoutes.map((route) => ({
+      user_id: auth.userId as UUID,
+      provider_route_id: route.id_str,
+      name: route.name,
+      description: route.description || null,
+      distance: route.distance,
+      elevation_gain: route.elevation_gain,
+      estimated_moving_time: route.estimated_moving_time || 0,
+      polyline: route.map?.summary_polyline || null,
+      type: route.type,
+      sub_type: route.sub_type,
+    }))
 
     if (routesToInsert.length > 0) {
       const saved = await db
@@ -312,7 +280,6 @@ export async function fetchAndStoreStravaRoutes() {
             name: sql`excluded.name`,
             description: sql`excluded.description`,
             polyline: sql`excluded.polyline`,
-            latlng_stream: sql`excluded.latlng_stream`,
           },
         })
         .returning()
