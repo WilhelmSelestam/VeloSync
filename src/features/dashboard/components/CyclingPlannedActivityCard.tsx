@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Button } from "@/src/components/ui/button"
 import {
   Card,
@@ -9,14 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
-import { PlannedWorkout } from "@/src/lib/db/schema/activities"
 import { Workout } from "@/src/features/workout"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 
-type PlannedCycling = Extract<
-  Workout,
-  { status: "planned"; type: "Ride" | "cycling" }
->
+type PlannedCycling = Extract<Workout, { status: "planned"; type: "Ride" }>
 
 type CyclingPlannedActivityCardProps = {
   workout: PlannedCycling
@@ -92,8 +87,6 @@ export function CyclingPlannedActivityCard({
   workout,
 }: CyclingPlannedActivityCardProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const [isExpanded, setIsExpanded] = useState(false)
 
   const parsedBlocks = parseDescription(workout.description)
 
@@ -148,8 +141,7 @@ export function CyclingPlannedActivityCard({
         <Button
           variant="outline"
           className="w-full"
-          onClick={(e) => {
-            e.stopPropagation()
+          onClick={() => {
             router.push(`/workout/${workout.id}`)
           }}
         >
@@ -160,92 +152,8 @@ export function CyclingPlannedActivityCard({
   )
 
   return (
-    <>
-      <Card
-        className="w-full rounded-md max-w-100px flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300 cursor-pointer"
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest("button")) return
-          setIsExpanded(true)
-        }}
-      >
-        {cardInner}
-      </Card>
-
-      {isExpanded && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onClick={() => setIsExpanded(false)}
-        >
-          <Card
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="absolute top-4 right-4 z-20">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 rounded-full p-0 text-slate-500 hover:bg-slate-100"
-                onClick={() => setIsExpanded(false)}
-              >
-                ✕
-              </Button>
-            </div>
-
-            <CardHeader className="border-b border-slate-100 mb-4 pb-4">
-              <div className="text-sm text-slate-500 font-medium mb-1">
-                {dateFormatted}
-              </div>
-              <CardTitle className="text-2xl">{workout.title}</CardTitle>
-            </CardHeader>
-
-            <CardContent>
-              <h3 className="text-lg font-semibold mb-4 text-slate-800">
-                Planned Intervals
-              </h3>
-              <div className="flex flex-col gap-3">
-                {parsedBlocks.length > 0 ? (
-                  parsedBlocks.map((block, idx) => (
-                    <div
-                      key={idx}
-                      className="flex flex-col border border-slate-200 rounded-lg p-3 bg-slate-50/50"
-                    >
-                      {block.repetitions > 1 && (
-                        <div className="text-sm font-bold text-indigo-600 mb-2 uppercase tracking-wide">
-                          {block.repetitions}x Repeat
-                        </div>
-                      )}
-
-                      <div className="flex flex-col gap-2">
-                        {block.steps.map((step, sIdx) => (
-                          <div
-                            key={sIdx}
-                            className="flex justify-between items-center text-sm border-b border-slate-100 last:border-0 pb-2 last:pb-0"
-                          >
-                            <span className="font-semibold text-slate-700 text-base">
-                              {step.duration || "-"}
-                            </span>
-                            <span
-                              className={`px-2.5 py-1 rounded-md text-sm font-bold ${getZoneColor(
-                                step.target,
-                              )}`}
-                            >
-                              {step.target}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-slate-500 text-sm italic">
-                    No structured instructions found.
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-    </>
+    <Card className="w-full rounded-md max-w-100px flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300">
+      {cardInner}
+    </Card>
   )
 }

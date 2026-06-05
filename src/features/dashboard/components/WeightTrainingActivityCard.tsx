@@ -1,50 +1,41 @@
 "use client"
 
-import { useState } from "react"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
 import { Workout } from "@/src/features/workout"
-import { useRouter } from "next/navigation"
+import { formatDuration } from "../functions"
 
 type CompletedStrength = Extract<
   Workout,
-  { status: "completed"; type: "WeightTraining" | "strength" }
+  { status: "completed"; type: "WeightTraining" }
 >
 
 type StrengthActivityCardProps = {
   workout: CompletedStrength
 }
 
-const formatDuration = (totalSeconds: number) => {
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
+// const formatDuration = (totalSeconds: number) => {
+//   const hours = Math.floor(totalSeconds / 3600)
+//   const minutes = Math.floor((totalSeconds % 3600) / 60)
 
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`
-  }
-  return `${minutes}m`
-}
+//   if (hours > 0) {
+//     return `${hours}h ${minutes}m`
+//   }
+//   return `${minutes}m`
+// }
 
 export function WeightTrainingActivityCard({
   workout,
 }: StrengthActivityCardProps) {
-  const router = useRouter()
-  const [isExpanded, setIsExpanded] = useState(false)
-
   return (
     <Card
       className={
-        "w-full rounded-md max-w-sm flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300 cursor-pointer"
+        "w-full rounded-md max-w-sm flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300"
       }
-      onClick={(e) => {
-        router.push(`/workout/${workout.id}`)
-      }}
     >
       <div className="flex flex-col grow">
         <CardHeader>

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Button } from "@/src/components/ui/button"
 import {
   Card,
@@ -11,12 +10,8 @@ import {
 } from "@/src/components/ui/card"
 import { Workout } from "@/src/features/workout"
 import { useRouter } from "next/navigation"
-import { ZoneHistogramPieChart } from "./ZoneHistogramPieChart"
 
-type CompletedCycling = Extract<
-  Workout,
-  { status: "completed"; type: "Ride" | "cycling" }
->
+type CompletedCycling = Extract<Workout, { status: "completed"; type: "Ride" }>
 
 type CyclingActivityCardProps = {
   workout: CompletedCycling
@@ -25,17 +20,15 @@ type CyclingActivityCardProps = {
 const formatDuration = (totalSeconds: number) => {
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
 
   if (hours > 0) {
-    return `${hours}h ${minutes}m` // ${seconds}s
+    return `${hours}h ${minutes}m`
   }
   return `${minutes}m`
 }
 
 export function CyclingActivityCard({ workout }: CyclingActivityCardProps) {
   const router = useRouter()
-  const [isExpanded, setIsExpanded] = useState(false)
 
   const distanceKm = (workout.distance / 1000).toFixed(0)
   const speedKmh = (workout.averageSpeed * 3.6).toFixed(1)
@@ -106,8 +99,7 @@ export function CyclingActivityCard({ workout }: CyclingActivityCardProps) {
         <Button
           variant="outline"
           className="w-full"
-          onClick={(e) => {
-            e.stopPropagation()
+          onClick={() => {
             router.push(`/workout/${workout.id}`)
           }}
         >
@@ -118,47 +110,8 @@ export function CyclingActivityCard({ workout }: CyclingActivityCardProps) {
   )
 
   return (
-    <>
-      <Card
-        className="w-full rounded-md max-w-400px flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300 cursor-pointer"
-        onClick={(e) => {
-          // Prevent click from bubbling if clicking on the button
-          if ((e.target as HTMLElement).closest("button")) return
-          setIsExpanded(true)
-        }}
-      >
-        {cardInner}
-      </Card>
-
-      {isExpanded && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onClick={() => setIsExpanded(false)}
-        >
-          <Card
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="absolute top-4 right-4 z-20">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 rounded-full p-0 text-slate-500 hover:bg-slate-100"
-                onClick={() => setIsExpanded(false)}
-              >
-                ✕
-              </Button>
-            </div>
-
-            {cardInner}
-
-            <div className="w-full px-6 pb-6 mt-4">
-              <hr className="mb-4 text-slate-200" />
-              <ZoneHistogramPieChart activityId={workout.id} />
-            </div>
-          </Card>
-        </div>
-      )}
-    </>
+    <Card className="w-full rounded-md max-w-400px flex flex-col hover:border-amber-300 hover:shadow-lg hover:scale-[1.02] z-10 transition-all duration-300">
+      {cardInner}
+    </Card>
   )
 }
