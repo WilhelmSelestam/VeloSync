@@ -11,7 +11,6 @@ import {
 } from "@/src/components/ui/card"
 import { Event } from "@/src/lib/db/schema/events"
 import { useRouter } from "next/navigation"
-import { StravaRoute } from "@/src/lib/db/schema/routes"
 import { useGetRoute } from "../hooks/useGetRoute"
 import {
   useGetEventAttendees,
@@ -19,9 +18,15 @@ import {
   useLeaveEvent,
 } from "../hooks/useEventIntegrations"
 import { useUser } from "@/src/features/auth/hooks/useUser"
+import { Workout } from "../../workout"
 
-type EventcardProps = {
-  event: Event
+import { useGetEvent } from "../hooks/useGetEvent"
+
+type GroupRide = Extract<Workout, { status: "planned"; type: "GroupRide" }>
+
+type EventCardProps = {
+  event?: Event
+  workout?: GroupRide
 }
 
 const formatDuration = (totalSeconds: number) => {
@@ -35,19 +40,28 @@ const formatDuration = (totalSeconds: number) => {
   return `${minutes}m`
 }
 
-export function EventCard({ event }: EventcardProps) {
+export function EventCard({ event: passedEvent, workout }: EventCardProps) {
   const router = useRouter()
-  const [isExpanded, setIsExpanded] = useState(false)
   const user = useUser()
+
+  const eventIdToFetch = workout?.eventId || passedEvent?.id || ""
+  
+  const { data: fetchedEvent, isLoading: isEventLoading } = useGetEvent(eventIdToFetch, {
+    enabled: !passedEvent && !!workout?.eventId,
+  })
+
+  const event = passedEvent || fetchedEvent
 
   const { mutate: joinEvent, isPending: isJoining } = useJoinEvent()
   const { mutate: leaveEvent, isPending: isLeaving } = useLeaveEvent()
   const { data: attendees, isLoading: isLoadingAttendees } =
-    useGetEventAttendees(event.id)
+    useGetEventAttendees(event?.id || "")
 
-  const { data: route, isLoading, isError } = useGetRoute(event.route_id)
+  const { data: route, isLoading, isError } = useGetRoute(event?.route_id || "")
 
-  if (isLoading) return <div className="p-8">Loading ...</div>
+  if (isEventLoading || isLoading) return <div className="p-8">Loading ...</div>
+
+  if (!event) return <div className="p-8">Event not found.</div>
 
   if (isError || !route)
     return <div className="p-8">Error Loading Route...</div>

@@ -19,9 +19,7 @@ const ActivityCardComponents: Record<string, React.ElementType> = {
   Ride: CyclingActivityCard,
   GroupRide: EventCard,
   WeightTraining: WeightTrainingActivityCard,
-  strength: WeightTrainingActivityCard,
   Run: RunningActivityCard,
-  running: RunningActivityCard,
 }
 
 function WeekGridLayout({ workouts }: { workouts: Workout[] }) {
@@ -36,8 +34,7 @@ function WeekGridLayout({ workouts }: { workouts: Workout[] }) {
             />
           )
         } else {
-          const ActivityCard =
-            ActivityCardComponents[workout.type] || CyclingActivityCard
+          const ActivityCard = ActivityCardComponents[workout.type]
           return <ActivityCard key={workout.id} workout={workout} />
         }
       })}

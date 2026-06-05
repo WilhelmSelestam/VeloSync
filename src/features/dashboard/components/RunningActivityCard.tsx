@@ -11,10 +11,7 @@ import {
 import { Workout } from "@/src/features/workout"
 import { useRouter } from "next/navigation"
 
-type CompletedRunning = Extract<
-  Workout,
-  { status: "completed"; type: "Run" | "running" }
->
+type CompletedRunning = Extract<Workout, { status: "completed"; type: "Run" }>
 
 type RunningActivityCardProps = {
   workout: CompletedRunning
@@ -109,4 +106,3 @@ export function RunningActivityCard({ workout }: RunningActivityCardProps) {
     </Card>
   )
 }
-

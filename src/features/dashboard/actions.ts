@@ -79,6 +79,9 @@ export async function getUnifiedDashboardWorkouts(): Promise<Workout[]> {
         acc.push({ ...base, type: "Run" })
       } else if (plan.type === "WeightTraining") {
         acc.push({ ...base, type: "WeightTraining" })
+      } else if (plan.type === "GroupRide") {
+        const eventId = plan.provider_activity_id?.split("_")[2] || ""
+        acc.push({ ...base, type: "GroupRide", eventId })
       } else {
         acc.push({
           ...base,

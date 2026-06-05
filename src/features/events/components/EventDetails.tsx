@@ -115,17 +115,7 @@ export function EventDetails({ event, route, attendees }: EventDetailsProps) {
             </CardContent>
           </Card>
         </div>
-
-        <div className="flex flex-col gap-4">
-          <Card className="overflow-hidden">
-            <CardHeader>
-              <CardTitle>Route</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <WorkoutMapClient latlngStream={latlngStream} />
-            </CardContent>
-          </Card>
-        </div>
+        <WorkoutMapClient latlngStream={latlngStream} />
       </div>
     </main>
   )

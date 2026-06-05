@@ -26,6 +26,13 @@ interface PlannedCycling extends BaseWorkout {
   description?: string
 }
 
+interface GroupRide extends BaseWorkout {
+  type: "GroupRide"
+  status: "planned"
+  eventId: string
+  description?: string
+}
+
 interface CompletedStrength extends BaseWorkout {
   type: "WeightTraining"
   status: "completed"
@@ -57,6 +64,7 @@ interface PlannedRunning extends BaseWorkout {
 export type Workout =
   | CompletedCycling
   | PlannedCycling
+  | GroupRide
   | CompletedStrength
   | PlannedStrength
   | CompletedRunning
