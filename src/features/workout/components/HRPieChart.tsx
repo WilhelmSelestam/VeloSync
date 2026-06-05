@@ -72,8 +72,13 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
     zone_5: 0,
   }
   const userHRZones = user?.userInfo.hearrate_zones
+  const lthr = user?.userInfo.threashold_heartrate
   const HRZones =
-    userHRZones && userHRZones.length == 4 ? userHRZones : [120, 140, 160, 180]
+    userHRZones && userHRZones.length >= 4
+      ? userHRZones.slice(0, 4)
+      : lthr
+      ? [0.68, 0.83, 0.94, 1.05].map((pct) => Math.round(pct * lthr))
+      : [120, 140, 160, 180]
 
   hrStream.data.map((hr) => {
     if (hr < HRZones[0]) zones["zone_1"]++

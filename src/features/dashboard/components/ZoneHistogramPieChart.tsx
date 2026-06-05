@@ -1,13 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { Label, Pie, PieChart } from "recharts"
+import { Pie, PieChart } from "recharts"
 
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card"
@@ -19,6 +17,7 @@ import {
 } from "@/src/components/ui/chart"
 import { useQuery } from "@tanstack/react-query"
 import { getActivityStreams } from "@/src/features/workout"
+import { useUser } from "@/src/features/auth/hooks/useUser"
 
 const chartConfig = {
   minutes: {
@@ -53,6 +52,7 @@ type ZoneHistogramPieCharProps = {
 export function ZoneHistogramPieChart({
   activityId,
 }: ZoneHistogramPieCharProps) {
+  const user = useUser()
   const {
     data: streams,
     isLoading,
@@ -90,11 +90,20 @@ export function ZoneHistogramPieChart({
     zone_5: 0,
   }
 
+  const userHRZones = user?.userInfo.hearrate_zones
+  const lthr = user?.userInfo.threashold_heartrate
+  const HRZones =
+    userHRZones && userHRZones.length >= 4
+      ? userHRZones.slice(0, 4)
+      : lthr
+      ? [0.68, 0.83, 0.94, 1.05].map((pct) => Math.round(pct * lthr))
+      : [120, 140, 160, 180]
+
   hrStream.data.map((hr) => {
-    if (hr < 120) zones["zone_1"]++
-    else if (hr < 140) zones["zone_2"]++
-    else if (hr < 160) zones["zone_3"]++
-    else if (hr < 180) zones["zone_4"]++
+    if (hr < HRZones[0]) zones["zone_1"]++
+    else if (hr < HRZones[1]) zones["zone_2"]++
+    else if (hr < HRZones[2]) zones["zone_3"]++
+    else if (hr < HRZones[3]) zones["zone_4"]++
     else zones["zone_5"]++
   })
 

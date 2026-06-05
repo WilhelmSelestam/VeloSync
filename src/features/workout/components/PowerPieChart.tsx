@@ -88,10 +88,13 @@ export function PowerPieChart({ activityId }: PowerPieCharProps) {
   }
 
   const userPowerZones = user?.userInfo.power_zones
+  const ftp = user?.userInfo.cycling_ftp
   const powerZones =
-    userPowerZones && userPowerZones.length == 6
-      ? userPowerZones
-      : [180, 232, 280, 325, 272, 265]
+    userPowerZones && userPowerZones.length >= 6
+      ? userPowerZones.slice(0, 6)
+      : ftp
+      ? [0.55, 0.75, 0.90, 1.05, 1.20, 1.50].map((pct) => Math.round(pct * ftp))
+      : [138, 188, 225, 263, 300, 375]
 
   powerStream.data.map((power) => {
     if (power < powerZones[0]) zones["zone_1"]++
