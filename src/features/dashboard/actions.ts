@@ -29,6 +29,7 @@ export async function getUnifiedDashboardWorkouts(): Promise<Workout[]> {
         distance: act.distance || 0,
         averageSpeed: act.average_speed || 0,
         heartRateData: [], // Default to empty, will fetch independently in detailed view
+        tss: act.tss || 0,
       }
     } else if (act.type === "WeightTraining") {
       return {
@@ -36,6 +37,7 @@ export async function getUnifiedDashboardWorkouts(): Promise<Workout[]> {
         type: "WeightTraining",
         averageHeartRate: act.average_heartrate || 0,
         heartRateData: [],
+        tss: act.tss || 0,
       }
     } else {
       // Default to Cycling/Ride for others like VirtualRide / Ride
@@ -44,7 +46,7 @@ export async function getUnifiedDashboardWorkouts(): Promise<Workout[]> {
         type: "Ride",
         averagePower: act.average_power || 0,
         normalizedPower: act.normalized_power || 0,
-        tss: 0, // Placeholder
+        tss: act.tss || 0,
         averageHeartRate: act.average_heartrate || 0,
         distance: act.distance || 0,
         averageSpeed: act.average_speed || 0,

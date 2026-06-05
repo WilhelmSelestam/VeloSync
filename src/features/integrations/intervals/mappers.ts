@@ -23,6 +23,7 @@ export function mapToActivityData(
     distance: rawActivity.distance || 0,
     moving_time: rawActivity.moving_time || 0,
     type: rawActivity.type || "Unknown activitytype",
+    tss: rawActivity.icu_training_load || 0,
   }
 }
 

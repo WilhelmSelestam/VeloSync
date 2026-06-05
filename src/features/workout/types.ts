@@ -6,7 +6,7 @@ interface BaseWorkout {
 }
 
 interface CompletedCycling extends BaseWorkout {
-  type: "Ride" | "cycling"
+  type: "Ride"
   status: "completed"
   averagePower: number
   normalizedPower: number
@@ -19,7 +19,7 @@ interface CompletedCycling extends BaseWorkout {
 }
 
 interface PlannedCycling extends BaseWorkout {
-  type: "Ride" | "cycling"
+  type: "Ride"
   status: "planned"
   targetPowerZone: number
   intervals: { duration: number; target: number }[]
@@ -27,20 +27,20 @@ interface PlannedCycling extends BaseWorkout {
 }
 
 interface CompletedStrength extends BaseWorkout {
-  type: "WeightTraining" | "strength"
+  type: "WeightTraining"
   status: "completed"
   averageHeartRate: number
   heartRateData: number[]
 }
 
 interface PlannedStrength extends BaseWorkout {
-  type: "WeightTraining" | "strength"
+  type: "WeightTraining"
   status: "planned"
   description?: string
 }
 
 interface CompletedRunning extends BaseWorkout {
-  type: "Run" | "running"
+  type: "Run"
   status: "completed"
   averageHeartRate: number
   distance: number
@@ -49,7 +49,7 @@ interface CompletedRunning extends BaseWorkout {
 }
 
 interface PlannedRunning extends BaseWorkout {
-  type: "Run" | "running"
+  type: "Run"
   status: "planned"
   description?: string
 }

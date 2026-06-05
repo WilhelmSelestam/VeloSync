@@ -7,6 +7,7 @@ import { WeightTrainingActivityCard } from "./WeightTrainingActivityCard"
 import { RunningActivityCard } from "./RunningActivityCard"
 import { ActivityWeekStats, formatDuration } from "../functions"
 import { LayoutOptions } from "../Dashboard"
+import { EventCard } from "../../events/components/EventCard"
 
 type WeekSectionProps = {
   workouts: Workout[]
@@ -16,7 +17,7 @@ type WeekSectionProps = {
 
 const ActivityCardComponents: Record<string, React.ElementType> = {
   Ride: CyclingActivityCard,
-  cycling: CyclingActivityCard,
+  GroupRide: EventCard,
   WeightTraining: WeightTrainingActivityCard,
   strength: WeightTrainingActivityCard,
   Run: RunningActivityCard,
@@ -128,8 +129,7 @@ export function WeekSection({ workouts, layout, stats }: WeekSectionProps) {
             <span>{workouts.length} total</span>
             <span>{(summary.totalDistance / 1000).toFixed(1)} km</span>
             <span>{formatDuration(summary.totalDuration)}</span>
-            {summary.avgPower > 0 && <span>Avg {summary.avgPower} W</span>}
-            {summary.avgHr > 0 && <span>Avg {summary.avgHr} bpm</span>}
+            {summary.totalTss > 0 && <span>{summary.totalTss} TSS</span>}
           </div>
         )}
       </div>

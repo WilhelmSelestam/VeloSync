@@ -58,7 +58,7 @@ export async function getWorkout(id: string): Promise<Workout | null> {
         type: "Ride",
         averagePower: activity.average_power || 0,
         normalizedPower: activity.normalized_power || 0,
-        tss: 0,
+        tss: activity.tss || 0,
         averageHeartRate: activity.average_heartrate || 0,
         distance: activity.distance || 0,
         averageSpeed: activity.average_speed || 0,

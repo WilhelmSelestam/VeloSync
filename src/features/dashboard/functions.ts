@@ -6,8 +6,7 @@ export type ActivityWeekStats = {
   summary: {
     totalDuration: number
     totalDistance: number
-    avgHr: number
-    avgPower: number
+    totalTss: number
   }
 }
 
@@ -37,20 +36,18 @@ export function calculateWeekStats(
 
   let totalDuration = 0
   let totalDistance = 0
-  let totalIntensityHr = 0
-  let totalActivitiesWithHr = 0
-  let totalIntensityPower = 0
-  let totalActivitiesWithPower = 0
+  let totalTss = 0
 
   workouts.forEach((workout) => {
     if (workout.status === "completed") {
       totalDuration += workout.duration || 0
 
-      if (workout.type === "cycling") {
-        if (workout.averagePower) {
-          totalIntensityPower += workout.averagePower
-          totalActivitiesWithPower++
-        }
+      if ("distance" in workout && typeof workout.distance === "number") {
+        totalDistance += workout.distance
+      }
+
+      if ("tss" in workout && typeof workout.tss === "number") {
+        totalTss += workout.tss
       }
     }
   })
@@ -61,14 +58,7 @@ export function calculateWeekStats(
     summary: {
       totalDuration,
       totalDistance,
-      avgHr:
-        totalActivitiesWithHr > 0
-          ? Math.round(totalIntensityHr / totalActivitiesWithHr)
-          : 0,
-      avgPower:
-        totalActivitiesWithPower > 0
-          ? Math.round(totalIntensityPower / totalActivitiesWithPower)
-          : 0,
+      totalTss,
     },
   }
 }
