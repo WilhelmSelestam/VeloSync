@@ -37,6 +37,8 @@ export async function GET(request: Request) {
               user.user_metadata?.name ||
               "Google User",
           })
+          
+          return NextResponse.redirect(`${origin}/profile`)
         } catch (dbErr) {
           console.error("Failed to provision OAuth user:", dbErr)
         }

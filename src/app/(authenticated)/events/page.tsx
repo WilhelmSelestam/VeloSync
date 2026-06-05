@@ -3,7 +3,7 @@
 import { getCurrentUserInfo } from "@/src/features/auth"
 import { getUserConnectedIntegrations } from "@/src/features/integrations"
 import { Profile } from "@/src/features/profile"
-import ClubEvents from "@/src/features/events/Events"
+import Events from "@/src/features/events/Events"
 
 export default async function EventsPage() {
   const userInfo = await getCurrentUserInfo()
@@ -15,7 +15,7 @@ export default async function EventsPage() {
 
   return (
     <div className="container mx-auto p-4">
-      <ClubEvents />
+      <Events />
     </div>
   )
 }

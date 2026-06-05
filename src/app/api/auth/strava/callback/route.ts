@@ -31,7 +31,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(redirectUrl)
   }
 
-  redirectUrl.pathname = "/dashboard/settings"
-  redirectUrl.search = "?strava=connected"
+  redirectUrl.pathname = "/profile"
   return NextResponse.redirect(redirectUrl)
 }
