@@ -10,10 +10,7 @@ import { useMemo, useState } from "react"
 import { ParentSize } from "@visx/responsive"
 import { formatDuration } from "../../dashboard/functions"
 
-type CompletedCycling = Extract<
-  Workout,
-  { status: "completed"; type: "Ride" | "cycling" }
->
+type CompletedCycling = Extract<Workout, { status: "completed"; type: "Ride" }>
 
 export function CompletedCyclingView({
   workout,
