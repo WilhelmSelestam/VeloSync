@@ -1,8 +1,6 @@
 "use client"
 
 import { type ChartConfig } from "@/src/components/ui/chart"
-import { useQuery } from "@tanstack/react-query"
-import { getActivityStreams } from "@/src/features/workout"
 import { useUser } from "../../auth/hooks/useUser"
 import {
   ZonePieChart,

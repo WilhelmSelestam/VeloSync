@@ -32,7 +32,7 @@ export function useGetRecentActivities() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [queryClient])
+  }, [queryClient, supabase, user?.userInfo.id])
 
   const {
     data: activities,

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/src/lib/supabase/server"
-import { cookies } from "next/headers"
+
 import { db } from "@/src/lib/db"
 import { usersTable } from "@/src/lib/db/schema/users"
 import { eq } from "drizzle-orm"
@@ -11,7 +11,6 @@ export async function GET(request: Request) {
   const next = searchParams.get("next") ?? "/dashboard"
 
   if (code) {
-    const cookieStore = await cookies()
     const supabase = await createClient()
 
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)

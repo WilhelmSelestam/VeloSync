@@ -32,7 +32,7 @@ export function useGetPlannedWorkouts() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [queryClient])
+  }, [queryClient, supabase, user?.userInfo.id])
 
   const {
     data: plannedWorkouts,

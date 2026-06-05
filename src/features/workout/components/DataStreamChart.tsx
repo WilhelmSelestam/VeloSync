@@ -52,6 +52,11 @@ export default function DataStreamChart({
   isLoading,
   xDomain,
 }: DataStreamChartProps) {
+  const defaultXDomain = useMemo(() => {
+    if (!data || data.length === 0) return [0, 1] as [number, number]
+    return [data[0].time, data[data.length - 1].time] as [number, number]
+  }, [data])
+
   if (isLoading || width < 10) {
     return (
       <div
@@ -66,10 +71,6 @@ export default function DataStreamChart({
   if (!data || data.length === 0) {
     return <div style={{ width, height }}>No data for {title}</div>
   }
-
-  const defaultXDomain = useMemo(() => {
-    return [data[0].time, data[data.length - 1].time] as [number, number]
-  }, [data])
 
   return (
     <div style={{ position: "relative", width, height }}>

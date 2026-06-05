@@ -1,4 +1,3 @@
-import { z } from "zod"
 import { IntervalsActivity, IntervalsPlannedWorkout } from "./types"
 import {
   InsertActivity,

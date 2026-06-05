@@ -5,14 +5,13 @@ import {
   text,
   timestamp,
   unique,
-  pgView,
   pgPolicy,
   integer,
 } from "drizzle-orm/pg-core"
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod"
 import { usersTable } from "./users"
 import { relations } from "drizzle-orm/_relations"
-import { authenticatedRole, serviceRole } from "drizzle-orm/supabase"
+import { authenticatedRole } from "drizzle-orm/supabase"
 import { sql } from "drizzle-orm"
 
 export const vaultSchema = pgSchema("vault")

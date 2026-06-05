@@ -124,7 +124,7 @@ export function PlannedCyclingView({ workout }: { workout: PlannedCycling }) {
               No matching routes found
             </h4>
             <p className="text-slate-500 mb-4 max-w-sm">
-              We couldn't find any saved routes that match the planned duration
+              We could not find any saved routes that match the planned duration
               and intensity. Sync more routes from Strava to get better
               recommendations.
             </p>

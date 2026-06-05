@@ -2,7 +2,6 @@
 
 import { useGetEvents } from "./hooks/useGetEvents"
 import { EventCard } from "./components/EventCard"
-import { formatDuration } from "../dashboard/functions"
 import { Event } from "@/src/lib/db/schema/events"
 import { CreateEventForm } from "./components/CreateEventForm"
 

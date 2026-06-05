@@ -54,7 +54,6 @@ export async function joinEvent(eventId: string) {
     })
   })
 
-  // idk? kanske onödigt?
   revalidatePath("/dashboard")
   revalidatePath("/events")
 }
@@ -64,7 +63,6 @@ export async function leaveEvent(eventId: string) {
   if (!user) throw new Error("Unauthorized")
 
   await db.transaction(async (tx) => {
-    // Delete the event attendee entry
     await tx
       .delete(eventAttendees)
       .where(
@@ -74,7 +72,6 @@ export async function leaveEvent(eventId: string) {
         ),
       )
 
-    // Delete the associated planned workout
     await tx
       .delete(plannedWorkouts)
       .where(
@@ -103,7 +100,7 @@ export async function createEvent(formData: FormData) {
     target_speed_kph: formData.get("targetSpeedKph"),
   }
 
-  let parsedData = insertEventSchema.safeParse(rawData)
+  const parsedData = insertEventSchema.safeParse(rawData)
 
   if (!parsedData.success) {
     return { error: z.treeifyError(parsedData.error) }
@@ -113,7 +110,6 @@ export async function createEvent(formData: FormData) {
 
   console.log(newEvent)
 
-  // idk? kanske onödigt?
   revalidatePath("/dashboard")
   revalidatePath("/events")
 }

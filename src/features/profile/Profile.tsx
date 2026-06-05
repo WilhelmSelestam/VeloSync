@@ -178,7 +178,7 @@ export default function Profile({ user, connectedIntegrations }: ProfileProps) {
         hearrate_zones: hrZones && hrZones.length > 0 ? hrZones : null,
       })
       setMessage("Profile updated successfully!")
-    } catch (error) {
+    } catch {
       setMessage("Error updating profile")
     } finally {
       setIsLoading(false)

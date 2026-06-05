@@ -19,7 +19,7 @@ export function CompletedCyclingView({
 }) {
   const [smoothingSeconds, setSmoothingSeconds] = useState<number>(5)
 
-  const [zoomDomain, setZoomDomain] = useState<[number, number] | undefined>(
+  const [zoomDomain] = useState<[number, number] | undefined>(
     undefined,
   )
 

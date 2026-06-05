@@ -120,8 +120,8 @@ async function fetchAndStorePlannedWorkouts(auth: {
 
       return savedWorkouts
     }
-  } catch (error) {
-    console.error("Failed to background sync planned workouts:", error)
+  } catch (_error) {
+    console.error("Failed to background sync planned workouts:", _error)
   }
   return []
 }
@@ -130,7 +130,7 @@ export async function getPlannedWorkouts(): Promise<PlannedWorkout[]> {
   let auth
   try {
     auth = await getIntervalsAuth()
-  } catch (error) {
+  } catch {
     const user = await getCurrentUser()
     if (!user) return []
     return await db
@@ -237,8 +237,8 @@ async function fetchAndStoreRecentActivities(auth: {
 
       return savedActivities
     }
-  } catch (error) {
-    console.error("Failed to background sync recent activities:", error)
+  } catch (_error) {
+    console.error("Failed to background sync recent activities:", _error)
   }
   return []
 }
@@ -247,7 +247,7 @@ export async function getRecentActivities(): Promise<Activity[]> {
   let auth
   try {
     auth = await getIntervalsAuth()
-  } catch (error) {
+  } catch {
     const user = await getCurrentUser()
     if (!user) return []
     return await db
