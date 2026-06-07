@@ -5,7 +5,7 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query"
-import { getRecentActivities } from "@/src/features/integrations"
+import { getUnifiedDashboardWorkouts } from "@/src/features/dashboard"
 import { Dashboard } from "@/src/features/dashboard"
 
 export default async function DashboardPage(props: {
@@ -17,8 +17,8 @@ export default async function DashboardPage(props: {
   const queryClient = new QueryClient()
 
   await queryClient.prefetchQuery({
-    queryKey: ["activities"],
-    queryFn: getRecentActivities,
+    queryKey: ["unified-workouts"],
+    queryFn: getUnifiedDashboardWorkouts,
   })
 
   return (
