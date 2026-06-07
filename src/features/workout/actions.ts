@@ -1,5 +1,7 @@
 "use server"
 
+import { getCurrentUser } from "@/src/features/auth/functions"
+import { revalidatePath } from "next/cache"
 import { db } from "@/src/lib/db"
 import {
   activities,
@@ -223,4 +225,29 @@ export async function getHeartRateStreamForActivity(
     )
 
   return result.length > 0 ? result[0] : null
+}
+
+export async function createPlannedWorkout(formData: FormData) {
+  const user = await getCurrentUser()
+  if (!user) throw new Error("Unauthorized")
+
+  const name = formData.get("name") as string
+  const type = formData.get("type") as string
+  const description = formData.get("description") as string
+  const startDate = formData.get("startDate") as string
+
+  const [newWorkout] = await db
+    .insert(plannedWorkouts)
+    .values({
+      user_id: user.id,
+      name,
+      type,
+      description,
+      start_date_local: new Date(startDate).toISOString(),
+      provider_activity_id: `manual_${crypto.randomUUID()}`,
+    })
+    .returning()
+
+  revalidatePath("/dashboard")
+  return newWorkout
 }

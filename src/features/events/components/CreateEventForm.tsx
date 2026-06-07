@@ -6,11 +6,13 @@ import { Button } from "@/src/components/ui/button"
 import { createEvent } from "../actions"
 import { useGetUserRoutes } from "../hooks/useGetUserRoutes"
 import Link from "next/link"
+import { useQueryClient } from "@tanstack/react-query"
 
 export function CreateEventForm() {
   const [isExpanded, setIsExpanded] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const { data: routes, isLoading: isLoadingRoutes } = useGetUserRoutes()
+  const queryClient = useQueryClient()
 
   if (!isExpanded) {
     return (
@@ -33,6 +35,7 @@ export function CreateEventForm() {
         action={async (formData) => {
           await createEvent(formData)
           formRef.current?.reset()
+          queryClient.invalidateQueries({ queryKey: ["events"] })
           setIsExpanded(false)
         }}
         className="space-y-4"

@@ -1,3 +1,5 @@
+import z from "zod"
+
 interface BaseWorkout {
   id: string
   date: Date
@@ -69,3 +71,16 @@ export type Workout =
   | PlannedStrength
   | CompletedRunning
   | PlannedRunning
+
+export const RouteRecommendationSchema = z.object({
+  activity_id: z.string(),
+  name: z.string(),
+  distance: z.number(),
+  duration: z.number(),
+  match_score: z.number(),
+})
+
+export const RouteRecommendationsResponseSchema = z.array(
+  RouteRecommendationSchema,
+)
+export type RouteRecommendation = z.infer<typeof RouteRecommendationSchema>

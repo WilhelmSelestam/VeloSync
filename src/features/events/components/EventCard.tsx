@@ -43,10 +43,13 @@ export function EventCard({ event: passedEvent, workout }: EventCardProps) {
   const user = useUser()
 
   const eventIdToFetch = workout?.eventId || passedEvent?.id || ""
-  
-  const { data: fetchedEvent, isLoading: isEventLoading } = useGetEvent(eventIdToFetch, {
-    enabled: !passedEvent && !!workout?.eventId,
-  })
+
+  const { data: fetchedEvent, isLoading: isEventLoading } = useGetEvent(
+    eventIdToFetch,
+    {
+      enabled: !passedEvent && !!workout?.eventId,
+    },
+  )
 
   const event = passedEvent || fetchedEvent
 
@@ -61,10 +64,9 @@ export function EventCard({ event: passedEvent, workout }: EventCardProps) {
 
   if (!event) return <div className="p-8">Event not found.</div>
 
-  if (isError || !route)
-    return <div className="p-8">Error Loading Route...</div>
+  if (isError) return <div className="p-8">Error Loading Route...</div>
 
-  const distanceKm = route.distance / 1000
+  const distanceKm = route ? route.distance / 1000 : 0
   const durationInSeconds = (distanceKm / event.target_speed_kph) * 3600
   const isJoined = attendees?.some((a) => a.id === user.userInfo.id)
 
