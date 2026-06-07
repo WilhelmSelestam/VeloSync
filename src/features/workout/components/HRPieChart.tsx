@@ -77,8 +77,8 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
     userHRZones && userHRZones.length >= 4
       ? userHRZones.slice(0, 4)
       : lthr
-      ? [0.68, 0.83, 0.94, 1.05].map((pct) => Math.round(pct * lthr))
-      : [120, 140, 160, 180]
+        ? [0.68, 0.83, 0.94, 1.05].map((pct) => Math.round(pct * lthr))
+        : [120, 140, 160, 180]
 
   hrStream.data.map((hr) => {
     if (hr < HRZones[0]) zones["zone_1"]++
@@ -99,8 +99,6 @@ export function HRPieChart({ activityId }: HRPieCharProps) {
     minutes: Math.round(count / 60),
     fill: `var(--hr_zone_${index + 1}`,
   }))
-
-  console.log(chartData)
 
   return (
     <ZonePieChart

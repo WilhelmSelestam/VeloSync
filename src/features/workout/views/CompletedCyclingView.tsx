@@ -19,9 +19,7 @@ export function CompletedCyclingView({
 }) {
   const [smoothingSeconds, setSmoothingSeconds] = useState<number>(5)
 
-  const [zoomDomain] = useState<[number, number] | undefined>(
-    undefined,
-  )
+  const [zoomDomain] = useState<[number, number] | undefined>(undefined)
 
   const { streams, isLoading, isError } = useGetActivityStreams(workout.id)
 
@@ -37,8 +35,6 @@ export function CompletedCyclingView({
 
     return { hrData, powerData }
   }, [streams, smoothingSeconds])
-
-  console.log("hello from completed cycling view")
 
   return (
     <div className="flex flex-col gap-6">

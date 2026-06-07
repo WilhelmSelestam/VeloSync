@@ -91,8 +91,8 @@ export function PowerPieChart({ activityId }: PowerPieCharProps) {
     userPowerZones && userPowerZones.length >= 6
       ? userPowerZones.slice(0, 6)
       : ftp
-      ? [0.55, 0.75, 0.90, 1.05, 1.20, 1.50].map((pct) => Math.round(pct * ftp))
-      : [138, 188, 225, 263, 300, 375]
+        ? [0.55, 0.75, 0.9, 1.05, 1.2, 1.5].map((pct) => Math.round(pct * ftp))
+        : [138, 188, 225, 263, 300, 375]
 
   powerStream.data.map((power) => {
     if (power < powerZones[0]) zones["zone_1"]++
@@ -115,8 +115,6 @@ export function PowerPieChart({ activityId }: PowerPieCharProps) {
     minutes: Math.round(count / 60),
     fill: `var(--power_zone_${index + 1}`,
   }))
-
-  console.log(chartData)
 
   return (
     <ZonePieChart

@@ -108,8 +108,6 @@ export async function createEvent(formData: FormData) {
 
   const newEvent = await db.insert(events).values(parsedData.data).returning()
 
-  console.log(newEvent)
-
   revalidatePath("/dashboard")
   revalidatePath("/events")
 }
