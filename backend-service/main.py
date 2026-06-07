@@ -76,8 +76,8 @@ async def recommend_routes(workout_id: str, user_id: str):
     if target_duration_sec == 0:
         raise HTTPException(status_code=400, detail="Could not parse duration from workout description")
 
-    min_duration = target_duration_sec * 0.85
-    max_duration = target_duration_sec * 1.15
+    min_duration = target_duration_sec * 0.75
+    max_duration = target_duration_sec * 1.25
 
     activities_res = supabase.table("activities") \
         .select("id, provider_activity_id, name, distance, moving_time, average_power, normalized_power, type") \
@@ -87,8 +87,6 @@ async def recommend_routes(workout_id: str, user_id: str):
         .execute()
         
     candidates = activities_res.data
-    
-    print("candidates", candidates)
 
     is_interval_heavy = "z5" in description.lower() or "z6" in description.lower()
     
