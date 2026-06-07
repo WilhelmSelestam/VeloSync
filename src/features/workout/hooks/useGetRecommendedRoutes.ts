@@ -1,19 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useUser } from "../../auth/hooks/useUser"
-import { z } from "zod"
-
-export const RouteRecommendationSchema = z.object({
-  activity_id: z.string(),
-  name: z.string(),
-  distance: z.number(),
-  duration: z.number(),
-  match_score: z.number(),
-})
-
-export const RouteRecommendationsResponseSchema = z.array(
-  RouteRecommendationSchema,
-)
-export type RouteRecommendation = z.infer<typeof RouteRecommendationSchema>
+import { RouteRecommendationsResponseSchema } from "../types"
 
 export function useGetRecommendedRoutes(workoutId: string) {
   const userContext = useUser()

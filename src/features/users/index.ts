@@ -1,1 +1,1 @@
-export { createUser, updateUserProfile } from "./actions"
+export { updateUserProfile } from "./actions"

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { User } from "@/src/lib/db/schema/users"
-import { updateUserProfile } from "@/src/features/users/actions"
+import { updateUserProfile } from "@/src/features/users"
 import { IntervalsIntegrationCard } from "./IntervalsIntegrationCard"
 import { StravaIntegrationCard } from "./StravaIntegrationCard"
 import {

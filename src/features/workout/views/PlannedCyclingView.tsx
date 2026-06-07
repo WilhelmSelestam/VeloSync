@@ -2,10 +2,8 @@
 
 import { useState } from "react"
 import { Workout } from "@/src/features/workout"
-import {
-  RouteRecommendation,
-  useGetRecommendedRoutes,
-} from "../hooks/useGetRecommendedRoutes"
+import { useGetRecommendedRoutes } from "../hooks/useGetRecommendedRoutes"
+import { RouteRecommendation } from "../types"
 import { useQuery } from "@tanstack/react-query"
 import { getActivityMapData } from "../actions"
 import WorkoutMap from "@/src/features/workout/components/WorkoutMapClient"
@@ -30,7 +28,6 @@ function RouteRecommendationItem({ route }: { route: RouteRecommendation }) {
 
   const distanceKm = (route.distance / 1000).toFixed(1)
   const durationMin = formatDuration(route.duration)
-  // const matchScore = Math.round(route.match_score)
 
   return (
     <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
