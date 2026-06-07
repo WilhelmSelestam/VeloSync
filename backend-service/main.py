@@ -1,9 +1,7 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import numpy as np
-from sklearn.cluster import KMeans
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List
 import os
 from supabase import create_client, Client
 import re
