@@ -1,3 +1,11 @@
+Project screencast: https://youtu.be/4Uk-kHtTuUw
+Code demonstration screencast: https://youtu.be/_61Ioue1Bpg
+
+/
+/
+/
+/
+
 # Project Specification: VeloSync (Interactive Cycling Platform)
 
 # Functional Specification
