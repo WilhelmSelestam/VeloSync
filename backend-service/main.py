@@ -20,37 +20,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-class StreamSummary(BaseModel):
-    stream_id: str
-    average_value: float
-    datapoints_in_range: int
-
-dummy_training_data = np.array([[50, 10], [55, 12], [120, 80], [125, 85]])
-model = KMeans(n_clusters=2, random_state=42, n_init="auto").fit(dummy_training_data)
-
-
-@app.get("/health")
-def health_check():
-    return {"status": "healthy"}
-
-@app.post("/predict-cluster")
-def predict_cluster(data: StreamSummary):
-    try:
-        features = np.array([[data.average_value, data.datapoints_in_range]])
-        
-        cluster_id = model.predict(features)[0]
-        
-        return {
-            "stream_id": data.stream_id,
-            "assigned_cluster": int(cluster_id)
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-    
-    
-
-
-
 def parse_workout_duration(description: str) -> int:
     total_seconds = 0
     current_multiplier = 1
