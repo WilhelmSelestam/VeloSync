@@ -7,6 +7,7 @@ import Link from "next/link"
 import { DashboardHeader } from "./components/DashboardHeader"
 import { WeekSection } from "./components/WeekSection"
 import { useGetUnifiedWorkouts } from "./hooks/useGetUnifiedWorkouts"
+import { CreatePlannedWorkoutForm } from "../workout/components/CreatePlannedWorkoutForm"
 
 type DashboardProps = {
   layoutState?: string
@@ -37,7 +38,7 @@ export default function Dashboard({ layoutState }: DashboardProps) {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  const { data: workouts, isLoading, isError } = useGetUnifiedWorkouts()
+  const { data: workouts, isLoading, error: isError } = useGetUnifiedWorkouts()
 
   if (isLoading) return <div className="p-8">Loading ...</div>
 
@@ -51,6 +52,7 @@ export default function Dashboard({ layoutState }: DashboardProps) {
     <main className="min-h-screen p-8">
       <div className="max-w-8xl mx-auto space-y-6">
         <DashboardHeader layout={layout} setLayout={handleSetLayout} />
+        <CreatePlannedWorkoutForm />
 
         {sortedWeeks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 bg-white rounded-xl border border-slate-200 shadow-sm">
