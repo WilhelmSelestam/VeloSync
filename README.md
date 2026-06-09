@@ -5,6 +5,9 @@ Code demonstration screencast: https://youtu.be/_61Ioue1Bpg
 /
 /
 /
+/
+/
+/
 
 # Project Specification: VeloSync (Interactive Cycling Platform)
 
